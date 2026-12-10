@@ -124,7 +124,7 @@ export default function Journey({ rewind, selected }: { rewind: Rewind; selected
   const wound = rewinding || frame < 0 ? 0 : frame / end
   const loaded = frame >= 0 || moving === 'insert'
   return <section ref={root} className={`journey${playing ? ' is-playing' : ''}${moving ? ` is-${moving}` : ''}`} aria-label="Your year in motion" data-journey-controls>
-    <div className="journey-heading"><p className="eyebrow">Your year in motion</p><span>{reduced ? 'At your pace · reduced motion' : `About ${totalSeconds} seconds`}</span>{soundAvailable() && <button className="small sound-toggle" aria-label="Sound" aria-pressed={sound} onClick={() => { setSound(!sound); setSoundState(!sound) }}><span aria-hidden="true">♪ </span>Sound {sound ? 'on' : 'off'}</button>}</div>
+    <div className="journey-heading"><p className="eyebrow">Your year in motion</p><span>{reduced ? 'At your pace · reduced motion' : `About ${totalSeconds} seconds`}</span>{soundAvailable() && <button className="small sound-toggle" aria-pressed={sound} onClick={() => { setSound(!sound); setSoundState(!sound) }}><span aria-hidden="true">♪ </span><span>Sound<span aria-hidden="true"> {sound ? 'on' : 'off'}</span></span></button>}</div>
     {preparing && <p className="art-preparing" role="status">Preparing your tape…</p>}
     <div className={`journey-canvas frame-${frame < 0 ? 'poster' : rewinding ? 'rewind' : frame === 0 ? 'label' : frame === 1 ? 'year' : frame >= end ? 'end' : 'track'}`}>
       {frame < 0 && <div className="journey-poster">
