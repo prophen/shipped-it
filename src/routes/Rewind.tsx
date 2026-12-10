@@ -10,6 +10,8 @@ import Tape from '../components/Tape'
 import Journey from '../components/Journey'
 import CoverageNote from '../components/CoverageNote'
 import ScaledShareCard from '../components/ScaledShareCard'
+import Odometer from '../components/Odometer'
+import { flyToTape, refuseTrack } from '../lib/tapeMotion'
 
 const steps = [
   { name: 'Label', title: 'Your year, on tape.' },
@@ -76,12 +78,13 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
   const origin = selectionOrigin(window.location.search, favorites !== null)
   const link = journeyLink(window.location.origin, rewind.slug, trackIds)
   const failed = rewind.factSheet.sources.filter(s => s.status !== 'ok')
-  function toggle(id: string) {
+  function toggle(id: string, button?: HTMLElement) {
     const title = allHighlights(rewind!).find(i => i.id === id)?.title ?? 'that item'
     if (selected.includes(id)) { const next = selected.filter(v => v !== id); setFavorites(next); setStatus(`Removed “${title}”. ${next.length} of ${MAX_FAVORITES} tracks.`); return }
-    if (selected.length >= MAX_FAVORITES) { setStatus(`The tape is full (${MAX_FAVORITES} of ${MAX_FAVORITES}). Remove a track to add “${title}”.`); return }
+    if (selected.length >= MAX_FAVORITES) { refuseTrack(); setStatus(`The tape is full (${MAX_FAVORITES} of ${MAX_FAVORITES}). Remove a track to add “${title}”.`); return }
     const next = [...selected, id]; setFavorites(next)
     setStatus(`Added “${title}” as track ${tapeTracks(rewind!, next).findIndex(t => t.id === id) + 1}. ${next.length} of ${MAX_FAVORITES} tracks.`)
+    if (button) flyToTape(button, id, title)
   }
   const step = steps[index]
   return <main className="player">
@@ -101,7 +104,7 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
           {index === 0 && <>
             <p className="story-lede">What we could read from your public sources is in the crate. Pick up to nine pieces for your tape; play them back in date order.</p>
             <div className="intro-actions"><button onClick={() => setIndex(1)}>Dig through the crate →</button><button className="secondary" onClick={() => setIndex(PLAY)}>▶ Play your tape</button></div>
-            <div className="intro-stats">{cardStats(rewind).map(stat => <div key={stat.label}><strong>{stat.value.toLocaleString()}</strong><span>{stat.label}</span></div>)}</div>
+            <div className="intro-stats">{cardStats(rewind).map(stat => <div key={stat.label}><strong><Odometer value={stat.value} /></strong><span>{stat.label}</span></div>)}</div>
             {failed.map(s => <p key={s.source} className="source-failed" role="note">We couldn’t read {sourceNames[s.source]}, so nothing from it is counted.</p>)}
             <p className="coverage-line">{coverageLabel(rewind)}</p>
             <details className="about-data"><summary>About this data</summary>{rewind.factSheet.sources.map(s => <CoverageNote key={s.source} facts={s} />)}<p className="fine">Private work and anything outside each source’s stated scope isn’t counted here.</p></details>

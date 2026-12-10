@@ -28,11 +28,11 @@ export default function Tape({ name, year, tracks, origin, isSuggested, onToggle
     </button>
     <div className="tape-panel" id="tape-panel">
       <div className="tape-head"><h2 id="tape-heading">Your tape</h2><span>{tracks.length} of {MAX_FAVORITES} tracks</span></div>
-      <Cassette name={name} year={year} />
+      <Cassette name={name} year={year} progress={tracks.length / MAX_FAVORITES} />
       <p className="tape-origin">{originNote[origin]}</p>
       <ol className="tracklist">{Array.from({ length: MAX_FAVORITES }, (_, i) => {
         const t = tracks[i]
-        return t ? <li key={t.id}><span className="n">{String(i + 1).padStart(2, '0')}</span><SourceIcon source={t.source} /><span className="t"><span className="visually-hidden">{sourceNames[t.source]}: </span>{t.title}</span><button className="track-remove" aria-label={`Remove track ${i + 1}: ${t.title}`} onClick={() => onToggle(t.id)}>×</button></li>
+        return t ? <li key={t.id} data-track={t.id}><span className="n">{String(i + 1).padStart(2, '0')}</span><SourceIcon source={t.source} /><span className="t"><span className="visually-hidden">{sourceNames[t.source]}: </span>{t.title}</span><button className="track-remove" aria-label={`Remove track ${i + 1}: ${t.title}`} onClick={() => onToggle(t.id)}>×</button></li>
           : <li key={`empty-${i}`} className="empty"><span className="n">{String(i + 1).padStart(2, '0')}</span><span className="t">empty</span></li>
       })}</ol>
       <p className="tape-mix">{count('github')} repos · {count('substack')} posts · {count('youtube')} videos · tracks play in date order</p>
