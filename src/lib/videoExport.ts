@@ -1,13 +1,16 @@
 import type { Highlight } from './journey'
 import { videoId } from './journey'
 import type { Rewind } from './types'
+import type { Personal } from './personal'
 import { prepareTrack } from './artwork'
 import { drawFrame, VIDEO, videoScene } from './videoScene'
 import type { VideoArt } from './videoScene'
 import { renderSound } from './videoSound'
 
 const BITRATE = 6_000_000
-export async function canMakeVideo(): Promise<boolean> {
+let supported: Promise<boolean> | undefined
+export function canMakeVideo() { return supported ??= checkSupport().catch(() => false) }
+async function checkSupport(): Promise<boolean> {
   if (typeof VideoEncoder === 'undefined' || typeof CanvasRenderingContext2D.prototype.roundRect !== 'function') return false
   const { canEncodeVideo } = await import('mediabunny')
   return canEncodeVideo('avc', { width: VIDEO.width, height: VIDEO.height, bitrate: BITRATE }).catch(() => false)
@@ -44,15 +47,15 @@ async function loadFonts(text: string) {
 export interface VideoProgress { stage: 'artwork' | 'recording'; done: number }
 
 /** Renders and encodes the tape in this browser. Nothing is uploaded. Rejects with AbortError when cancelled. */
-export async function makeVideo(rewind: Rewind, selected: string[], sound: boolean, signal: AbortSignal, onProgress: (progress: VideoProgress) => void): Promise<File> {
+export async function makeVideo(rewind: Rewind, selected: string[], personal: Personal, sound: boolean, signal: AbortSignal, onProgress: (progress: VideoProgress) => void): Promise<File> {
   const urls: string[] = []
   onProgress({ stage: 'artwork', done: 0 })
   try {
     const { AudioBufferSource, BufferTarget, canEncodeAudio, CanvasSource, Mp4OutputFormat, Output } = await import('mediabunny')
     const { tracks } = videoScene(rewind, selected)
     const loaded = await Promise.all(tracks.map(async item => [item.id, await within(loadArt(rewind.slug, item, urls, signal), 20_000)] as const))
-    const scene = videoScene(rewind, selected, Object.fromEntries(loaded))
-    await within(loadFonts(`${rewind.displayName} ${tracks.map(t => t.title).join(' ')} 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz`), 8000)
+    const scene = videoScene(rewind, selected, Object.fromEntries(loaded), personal)
+    await within(loadFonts(`${rewind.displayName} ${personal.title} ${Object.values(personal.notes).join(' ')} ${tracks.map(t => t.title).join(' ')} 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz`), 8000)
     signal.throwIfAborted()
     const canvas = document.createElement('canvas'); canvas.width = VIDEO.width; canvas.height = VIDEO.height
     const ctx = canvas.getContext('2d', { alpha: false })

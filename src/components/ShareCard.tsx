@@ -1,6 +1,8 @@
 import { createElement as h, type CSSProperties, type ReactNode } from 'react'
 import type { Rewind, Source } from '../lib/types'
 import type { Highlight } from '../lib/journey'
+import { PLAIN, SHELLS, STICKERS } from '../lib/personal'
+import type { Look } from '../lib/personal'
 import { cardHeadline, cardStats, coveragePeriod, coverageQualifier, printableTitle, sourceState } from '../lib/story'
 
 // One fixed-size 1200x630 composition rendered by React (in-app card) and Satori/Resvg (OG PNG).
@@ -71,27 +73,29 @@ function mark() {
 }
 
 // A flat drawing of one specific tape: paper label, pill window, more tape wound on the left spool.
-function shellSvg() {
+function shellSvg(look: Look) {
+  const { shell, tray } = SHELLS[look.shell], sticker = look.sticker && STICKERS[look.sticker]
   const hub = (cx: number, wound: number) => [
     h('circle', { key: `w${cx}`, cx, cy: 124, r: wound, fill: '#4b3527' }),
     h('circle', { key: `h${cx}`, cx, cy: 124, r: 10, fill: '#efe7d6' }),
     h('circle', { key: `t${cx}`, cx, cy: 124, r: 6, fill: 'none', stroke: '#161616', strokeWidth: 3, strokeDasharray: '2.2 1.9' }),
   ]
   return h('svg', { width: 360, height: 228, viewBox: '0 0 360 228', style: { position: 'absolute', top: 0, left: 0 } },
-    h('rect', { x: 0, y: 0, width: 360, height: 228, rx: 16, fill: '#171717' }),
-    ...[[14, 14], [346, 14], [14, 214], [346, 214]].map(([cx, cy]) => h('circle', { key: `s${cx}${cy}`, cx, cy, r: 4, fill: '#333' })),
+    h('rect', { x: 1.5, y: 1.5, width: 357, height: 225, rx: 15, fill: shell, stroke: '#121212', strokeWidth: 3 }),
+    ...[[14, 14], [346, 14], [14, 214], [346, 214]].map(([cx, cy]) => h('circle', { key: `s${cx}${cy}`, cx, cy, r: 4, fill: look.shell === 'ink' ? '#333' : '#121212' })),
     h('rect', { x: 18, y: 18, width: 324, height: 146, rx: 6, fill: C.paper }),
     h('line', { x1: 58, y1: 88, x2: 326, y2: 88, stroke: C.rule, strokeWidth: 1.5 }),
     h('rect', { x: 94, y: 100, width: 172, height: 48, rx: 24, fill: '#2b2622' }),
     ...hub(130, 21), ...hub(230, 14),
-    h('path', { d: 'M78 228 L96 184 L264 184 L282 228 Z', fill: '#242424' }),
-    h('circle', { cx: 130, cy: 208, r: 5, fill: '#0c0c0c' }), h('circle', { cx: 230, cy: 208, r: 5, fill: '#0c0c0c' }))
+    h('path', { d: 'M78 228 L96 184 L264 184 L282 228 Z', fill: tray }),
+    h('circle', { cx: 130, cy: 208, r: 5, fill: '#0c0c0c' }), h('circle', { cx: 230, cy: 208, r: 5, fill: '#0c0c0c' }),
+    ...(sticker ? [h('path', { key: 'die', d: sticker.path, transform: 'translate(18 160) rotate(-8 24 24) scale(2.1)', fill: '#fff', stroke: '#fff', strokeWidth: 5, strokeLinejoin: 'round' }), h('path', { key: 'art', d: sticker.path, transform: 'translate(18 160) rotate(-8 24 24) scale(2.1)', fill: sticker.fill, stroke: '#121212', strokeWidth: 1.5, strokeLinejoin: 'round' })] : []))
 }
 
-function cassette(rewind: Rewind) {
+function cassette(rewind: Rewind, look: Look) {
   const name = nameStyle(rewind.displayName)
   return row({ position: 'relative', width: 360, height: 228, transform: 'rotate(-2deg)' },
-    shellSvg(),
+    shellSvg(look),
     // printed side letter + handwritten name sitting on the label's ruled line
     row({ position: 'absolute', top: 20, left: 30, width: 306, height: 68, alignItems: 'flex-end' },
       text({ fontFamily: SANS, fontWeight: 800, fontSize: 22, lineHeight: 1, color: C.ink, width: 28, paddingBottom: 6 }, 'A'),
@@ -143,7 +147,7 @@ function trackNotes(rewind: Rewind, tracks: Highlight[]) {
 }
 
 /** With `tracks`, the card shows that tape. Without, it shows the year's totals. */
-export function ShareCard({ rewind, tracks = [] }: { rewind: Rewind; tracks?: Highlight[] }) {
+export function ShareCard({ rewind, tracks = [], look = PLAIN }: { rewind: Rewind; tracks?: Highlight[]; look?: Look }) {
   const headline = cardHeadline(rewind)
   const read = rewind.factSheet.sources.filter(s => s.status === 'ok').map(s => SOURCE_NAME[s.source])
   const period = coveragePeriod(rewind)
@@ -162,7 +166,7 @@ export function ShareCard({ rewind, tracks = [] }: { rewind: Rewind; tracks?: Hi
       text({ marginTop: tracks.length ? 8 : 'auto', fontWeight: 600, fontSize: 15, color: C.mute }, tracks.length && period ? `${period}. ${coverageQualifier(rewind)}` : coverageQualifier(rewind))),
     // the tape, on the J-card's front panel
     col({ flex: 1, backgroundColor: C.cob, alignItems: 'center', justifyContent: 'center', padding: '0 0 34px', boxSizing: 'border-box' },
-      row({ marginTop: 'auto' }, cassette(rewind)),
+      row({ marginTop: 'auto' }, cassette(rewind, look)),
       text({ marginTop: 'auto', fontWeight: 600, fontSize: 17, color: '#e4e7ff' }, 'Make your own at shipped-it.netlify.app')),
   )
 }

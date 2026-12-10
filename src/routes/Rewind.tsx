@@ -11,6 +11,10 @@ import Journey from '../components/Journey'
 import CoverageNote from '../components/CoverageNote'
 import ScaledShareCard from '../components/ScaledShareCard'
 import VideoExport from '../components/VideoExport'
+import TapeDesign from '../components/TapeDesign'
+import LinerNotes from '../components/LinerNotes'
+import { isPlayHash, personalLink, readLook, readWords } from '../lib/personal'
+import type { Personal } from '../lib/personal'
 import Odometer from '../components/Odometer'
 import { flyToTape, refuseTrack } from '../lib/tapeMotion'
 
@@ -23,13 +27,14 @@ const PLAY = steps.length - 1
 
 export default function Rewind({ slug, initial }: { slug: string; initial?: GenerateResult }) {
   const [rewind, setRewind] = useState<RewindData | null>(initial?.rewind ?? null)
-  const [index, setIndex] = useState(() => window.location.hash === '#journey' ? PLAY : 0)
+  const [index, setIndex] = useState(() => isPlayHash(window.location.hash) ? PLAY : 0)
   const [error, setError] = useState('')
   const [slow, setSlow] = useState(false)
   const [status, setStatus] = useState('')
   const [tokenSaved, setTokenSaved] = useState(false)
   const [favorites, setFavorites] = useState<string[] | null>(null)
   const selected = favorites ?? (rewind ? readFavorites(rewind, window.location.search) : [])
+  const [changes, setChanges] = useState<Partial<Personal>>({})
   const heading = useRef<HTMLHeadingElement>(null)
   const touch = useRef<{ x: number; y: number } | null>(null)
   const first = useRef(true)
@@ -77,7 +82,11 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
   const trackIds = tracks.map(t => t.id)
   const isSuggested = trackIds.length === suggested.length && suggested.every(id => trackIds.includes(id))
   const origin = selectionOrigin(window.location.search, favorites !== null)
-  const link = journeyLink(window.location.origin, rewind.slug, trackIds)
+  const words = readWords(allHighlights(rewind), window.location.hash)
+  const personal: Personal = { ...readLook(window.location.search), ...words, ...changes }
+  const wordsFromLink = changes.title === undefined && changes.notes === undefined
+  const change = (next: Partial<Personal>) => setChanges(current => ({ ...current, ...next }))
+  const link = personalLink(journeyLink(window.location.origin, rewind.slug, trackIds), trackIds, personal)
   const failed = rewind.factSheet.sources.filter(s => s.status !== 'ok')
   function toggle(id: string, button?: HTMLElement) {
     const title = allHighlights(rewind!).find(i => i.id === id)?.title ?? 'that item'
@@ -106,20 +115,22 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
             <p className="story-lede">What we could read from your public sources is in the crate. Pick up to nine pieces for your tape; play them back in date order.</p>
             <div className="intro-actions"><button onClick={() => setIndex(1)}>Dig through the crate →</button><button className="secondary" onClick={() => setIndex(PLAY)}>▶ Play your tape</button></div>
             <div className="intro-stats">{cardStats(rewind).map(stat => <div key={stat.label}><strong><Odometer value={stat.value} /></strong><span>{stat.label}</span></div>)}</div>
+            <TapeDesign personal={personal} onChange={change} />
             {failed.map(s => <p key={s.source} className="source-failed" role="note">We couldn’t read {sourceNames[s.source]}, so nothing from it is counted.</p>)}
             <p className="coverage-line">{coverageLabel(rewind)}</p>
             <details className="about-data"><summary>About this data</summary>{rewind.factSheet.sources.map(s => <CoverageNote key={s.source} facts={s} />)}<p className="fine">Private work and anything outside each source’s stated scope isn’t counted here.</p></details>
           </>}
           {index === 1 && <Crate rewind={rewind} tracks={trackIds} suggested={suggested} onToggle={toggle} />}
           {index === PLAY && <>
-            <Journey key={trackIds.join('|')} rewind={rewind} selected={trackIds} />
-            <VideoExport key={`video:${trackIds.join('|')}`} rewind={rewind} selected={trackIds} />
-            <section className="share-actions" aria-label="Share this rewind"><h2>Share the tape</h2><p className="fine">The link keeps these {tracks.length} tracks. It can’t edit or delete the rewind.</p><div className="actions"><button onClick={() => void copy(link, 'Rewind link copied.')}>Copy share link</button><a className="button secondary" href={shareImagePath(rewind.slug, trackIds)} target="_blank" rel="noreferrer">Open share image</a><a href="/">Make your own rewind</a></div><input aria-label="Share link" readOnly value={link} onFocus={e => e.target.select()} /></section>
-            <h2 className="share-card-heading">Share image</h2><p className="fine">{tracks.length ? 'What people see when you paste your share link: these tracks, with your totals underneath.' : 'What people see when you paste your share link. Add tracks and they appear here.'}</p><ScaledShareCard rewind={rewind} tracks={tracks} />
+            <Journey key={trackIds.join('|')} rewind={rewind} selected={trackIds} personal={personal} wordsFromLink={wordsFromLink} />
+            <LinerNotes tracks={tracks} personal={personal} onChange={notes => change({ notes })} />
+            <VideoExport key={`video:${trackIds.join('|')}`} rewind={rewind} selected={trackIds} personal={personal} />
+            <section className="share-actions" aria-label="Share this rewind"><h2>Share the tape</h2><p className="fine">The link keeps these {tracks.length} tracks, your design and your notes. It can’t edit or delete the rewind.</p><div className="actions"><button onClick={() => void copy(link, 'Rewind link copied.')}>Copy share link</button><a className="button secondary" href={shareImagePath(rewind.slug, trackIds, personal)} target="_blank" rel="noreferrer">Open share image</a><a href="/">Make your own rewind</a></div><input aria-label="Share link" readOnly value={link} onFocus={e => e.target.select()} /></section>
+            <h2 className="share-card-heading">Share image</h2><p className="fine">{tracks.length ? 'What people see when you paste your share link: these tracks, with your totals underneath.' : 'What people see when you paste your share link. Add tracks and they appear here.'}</p><ScaledShareCard rewind={rewind} tracks={tracks} look={personal} />
           </>}
         </div>
       </div>
-      <Tape name={rewind.displayName} year={rewind.year} tracks={tracks} origin={origin} isSuggested={isSuggested} onToggle={toggle} onSuggested={() => { setFavorites(suggested); setStatus(`Suggested tracks restored. ${suggested.length} of ${MAX_FAVORITES} tracks.`) }} onClear={() => { setFavorites([]); setStatus('Tape cleared. 0 of 9 tracks.') }} onPlay={index === PLAY ? undefined : () => setIndex(PLAY)} />
+      <Tape name={rewind.displayName} year={rewind.year} personal={personal} tracks={tracks} origin={origin} isSuggested={isSuggested} onToggle={toggle} onSuggested={() => { setFavorites(suggested); setStatus(`Suggested tracks restored. ${suggested.length} of ${MAX_FAVORITES} tracks.`) }} onClear={() => { setFavorites([]); setStatus('Tape cleared. 0 of 9 tracks.') }} onPlay={index === PLAY ? undefined : () => setIndex(PLAY)} />
     </div>
     <p role="status" aria-live="polite" className="copy-status">{status}</p>
     <footer className="player-controls"><button className="secondary" disabled={index === 0} onClick={() => setIndex(i => i - 1)}>← Back</button><span>{index + 1} / {steps.length}</span><button onClick={() => setIndex(index === PLAY ? 0 : index + 1)}>{index === PLAY ? 'Start over ↺' : `${steps[index + 1].name} →`}</button></footer>

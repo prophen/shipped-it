@@ -3,6 +3,7 @@ import type { Highlight, SelectionOrigin } from '../lib/journey'
 import { MAX_FAVORITES, sourceNames } from '../lib/journey'
 import SourceIcon from './SourceIcon'
 import Cassette from './Cassette'
+import type { Personal } from '../lib/personal'
 
 const originNote: Record<SelectionOrigin, string> = {
   suggested: 'Starting tape: suggested tracks spread across your dates. Not a ranking.',
@@ -10,8 +11,8 @@ const originNote: Record<SelectionOrigin, string> = {
   edited: 'Edited here. Copy the link on the Play step to share these tracks.',
 }
 
-export default function Tape({ name, year, tracks, origin, isSuggested, onToggle, onSuggested, onClear, onPlay }: {
-  name: string; year: number; tracks: Highlight[]; origin: SelectionOrigin; isSuggested: boolean
+export default function Tape({ name, year, personal, tracks, origin, isSuggested, onToggle, onSuggested, onClear, onPlay }: {
+  name: string; year: number; personal: Personal; tracks: Highlight[]; origin: SelectionOrigin; isSuggested: boolean
   onToggle: (id: string) => void; onSuggested: () => void; onClear: () => void; onPlay?: () => void
 }) {
   const [open, setOpen] = useState(false)
@@ -28,7 +29,7 @@ export default function Tape({ name, year, tracks, origin, isSuggested, onToggle
     </button>
     <div className="tape-panel" id="tape-panel">
       <div className="tape-head"><h2 id="tape-heading">Your tape</h2><span>{tracks.length} of {MAX_FAVORITES} tracks</span></div>
-      <Cassette name={name} year={year} progress={tracks.length / MAX_FAVORITES} />
+      <Cassette name={name} year={year} progress={tracks.length / MAX_FAVORITES} look={personal} title={personal.title} />
       <p className="tape-origin">{originNote[origin]}</p>
       <ol className="tracklist">{Array.from({ length: MAX_FAVORITES }, (_, i) => {
         const t = tracks[i]

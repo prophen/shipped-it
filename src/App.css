@@ -112,12 +112,14 @@ form { display:grid; gap:16px; margin-top:24px; }
 .tape-panel { background:var(--cob); color:#fff; border:2.5px solid var(--ink); border-radius:20px; padding:18px; display:flex; flex-direction:column; gap:12px; }
 .tape-panel :focus-visible { outline-color:var(--yel); }
 .tape-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }.tape-head h2 { margin:0; font-size:28px; color:#fff; }.tape-head span { font:700 12px var(--mono); }
-.cassette { position:relative; width:100%; aspect-ratio:100 / 64; flex-shrink:0; background:var(--ink); border-radius:14px; }
-.cassette::before { content:''; position:absolute; bottom:0; left:22%; width:56%; height:18%; background:#292929; clip-path:polygon(10% 0,90% 0,100% 100%,0 100%); }
+.cassette { position:relative; width:100%; aspect-ratio:100 / 64; flex-shrink:0; background:var(--shell,var(--ink)); border-radius:14px; box-shadow:inset 0 0 0 2.5px var(--ink); }
+.cassette::before { content:''; position:absolute; bottom:2.5px; left:22%; width:56%; height:18%; background:var(--tray,#292929); clip-path:polygon(10% 0,90% 0,100% 100%,0 100%); }
 .cassette-label { position:absolute; top:7%; left:5%; right:5%; height:64%; background:var(--cream); color:var(--ink); border-radius:8px; padding:4% 4% 0; overflow:hidden; }
-.cassette-label .cassette-edition { display:block; text-align:right; font:500 9px/1.2 var(--mono); letter-spacing:.08em; color:var(--mute); }
+.cassette-label .cassette-edition { display:flex; gap:8px; align-items:baseline; justify-content:flex-end; white-space:nowrap; font:500 9px/1.2 var(--mono); letter-spacing:.08em; color:var(--mute); }
 .cassette-label .cassette-name { position:absolute; top:38%; left:4%; right:4%; transform:translateY(-50%); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin:0; text-align:center; font:600 20px/1.18 var(--hand); overflow-wrap:anywhere; }
 .cassette-label i { position:absolute; display:block; height:5%; bottom:0; left:0; right:0; background:var(--cor); }
+.cassette-title { flex:1; text-align:left; min-width:0; overflow:hidden; text-overflow:ellipsis; font:600 12px/1.2 var(--hand); letter-spacing:0; color:var(--ink); }
+.cassette > .sticker { position:absolute; left:5%; bottom:4%; width:15.5%; transform:rotate(-8deg); }
 .cassette-window { position:absolute; top:46%; left:17%; right:17%; height:24%; border-radius:99px; background:#171412; border:2px solid var(--ink); overflow:hidden; display:flex; justify-content:space-between; padding:0 7%; }
 .spool { position:relative; height:100%; aspect-ratio:1; display:grid; place-items:center; }
 .spool::before { content:''; position:absolute; width:215%; aspect-ratio:1; border-radius:50%; background:repeating-radial-gradient(circle,#8a6246 0 1.5px,#6f4d37 1.5px 3px); transform:scale(var(--wound)); transition:transform .6s ease; }
@@ -139,6 +141,18 @@ form { display:grid; gap:16px; margin-top:24px; }
 .tape-actions { display:flex; gap:8px; flex-wrap:wrap; }
 .tape-actions .secondary { background:transparent; color:#fff; border-color:#fff; box-shadow:none; }
 .tape-ticks { display:flex; gap:3px; flex:1; }.tape-ticks i { flex:1; height:16px; border-radius:3px; border:1.5px solid rgba(255,255,255,.6); }.tape-ticks i.f { background:var(--yel); border-color:var(--yel); }
+
+/* ---------- personal touches ---------- */
+.tape-design { margin:8px 0 28px; padding:20px 22px 22px; background:var(--paper); border:2.5px solid var(--ink); border-radius:18px; }.tape-design h2 { font-size:26px; margin:0 0 4px; }.tape-design > .fine { margin:0 0 14px; }
+.tape-design fieldset { border:0; padding:0; margin:0 0 16px; min-width:0; }.tape-design legend { padding:0; margin-bottom:8px; font-size:13.5px; font-weight:600; }
+.choices { display:flex; flex-wrap:wrap; gap:8px; }.choices label { position:relative; display:flex; align-items:center; gap:8px; min-height:44px; padding:5px 14px 5px 7px; border:2px solid var(--rule); border-radius:12px; cursor:pointer; }
+.choices input { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; opacity:0; cursor:pointer; }.choices label:has(:checked) { border-color:var(--ink); background:#fff4c7; }.choices label:has(:focus-visible) { outline:3px solid var(--cob); outline-offset:2px; }
+.swatch { width:30px; height:30px; display:grid; place-items:center; border-radius:8px; border:2px solid var(--ink); background:var(--swatch); transition:transform .15s ease; }.choices label:has(:checked) .swatch { transform:rotate(-7deg) scale(1.08); }.swatch.holder { border:0; background:none; }.swatch .sticker { width:30px; }.swatch.none { border-style:dashed; border-color:var(--mute); }
+.title-field { max-width:420px; }.title-field input,.liner-notes input { font-family:var(--hand); font-weight:600; }
+.liner-notes { margin:0 0 36px; padding:14px 22px; border:2.5px solid var(--ink); border-radius:18px; background:var(--paper); }.liner-notes summary { font-size:17px; font-weight:800; }.liner-notes ol { list-style:none; margin:0; padding:0 0 10px; }.liner-notes label { margin:12px 0 0; overflow-wrap:anywhere; }
+.journey .liner-note { margin:6px 0 10px; font:600 20px/1.4 var(--hand); color:var(--yel); overflow-wrap:anywhere; }.journey .jcard-list .liner-note { grid-column:3; margin:0; font-size:15px; }
+.journey-title { margin:14px 0 0; font:600 clamp(20px,2.6vw,28px)/1.3 var(--hand); color:var(--yel); overflow-wrap:anywhere; }
+.journey .words-note { padding-bottom:0; color:#fff; }
 
 /* ---------- tape playback ---------- */
 .journey { scroll-margin-top:12px; margin:8px 0 36px; border:2.5px solid var(--ink); border-radius:20px; overflow:hidden; background:var(--cob); color:#fff; }
@@ -205,7 +219,7 @@ form { display:grid; gap:16px; margin-top:24px; }
 .journey-timeline .reached { background:#454545; color:#fff; }.journey-timeline [aria-current] { background:var(--yel); color:var(--ink); }
 .journey-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:var(--ink); }
 .deck-bay { flex:0 0 132px; height:92px; border-radius:10px; background:#000; border:2px solid #3d3d3d; box-shadow:inset 0 6px 14px #000; display:grid; place-items:center; overflow:hidden; }
-.deck-bay .cassette { width:120px; border-radius:7px; background:#2c2c2c; animation:seat .34s cubic-bezier(.3,1.5,.5,1) both; }
+.deck-bay .cassette { width:120px; border-radius:7px; background:var(--shell,#2c2c2c); animation:seat .34s cubic-bezier(.3,1.5,.5,1) both; }
 .is-insert .deck-bay .cassette { animation-delay:.46s; }
 .deck-bay .cassette-edition { display:none !important; }.deck-bay .cassette-label { border-radius:4px; }.deck-bay .cassette-name { top:31%; font-size:10px; -webkit-line-clamp:1; overflow-wrap:normal; word-break:break-all; }
 .deck-bay .cassette .reel { border-width:1px; }
@@ -243,7 +257,7 @@ form { display:grid; gap:16px; margin-top:24px; }
 .flying-track.crate-substack { background:var(--yel); }.flying-track.crate-youtube { background:var(--cor); }
 .flying-track img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .recording { display:flex; align-items:center; gap:22px; margin-top:20px; padding:18px; background:var(--ink); color:#fff; border-radius:14px; scroll-margin-bottom:24px; }
-.recording .cassette { width:min(210px,48%); background:#303030; }.recording .cassette-name { font-size:16px; }
+.recording .cassette { width:min(210px,48%); background:var(--shell,#303030); }.recording .cassette-name { font-size:16px; }
 .recording .reel { animation:spin 2.4s linear infinite; }
 .recording-note { flex:1; min-width:0; }.recording-note p { margin:0; font-size:14px; }
 .recording .recording-light { display:flex; align-items:center; gap:8px; margin-bottom:8px; font:700 13px var(--mono); }.recording .loading-dot { background:var(--cor); }.recording-time { margin-left:auto; color:#ddd; }

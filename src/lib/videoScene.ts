@@ -1,5 +1,7 @@
 import type { Highlight } from './journey'
 import type { Rewind } from './types'
+import { PLAIN, SHELLS, STICKERS } from './personal'
+import type { Look, Personal } from './personal'
 import { monthWave, shortDate, sourceNames, tapeTracks, yearPosition } from './journey'
 import { cardStats, coverageLabel, isLimited } from './story'
 
@@ -18,13 +20,15 @@ export const VIDEO_TIMING = { LABEL, YEAR, END }
 
 export interface VideoArt { image: CanvasImageSource; width: number; height: number; credit?: string }
 export interface VideoScene {
-  rewind: Rewind; tracks: Highlight[]; art: Record<string, VideoArt | null>
+  personal: Personal; rewind: Rewind; tracks: Highlight[]; art: Record<string, VideoArt | null>
   wave: ReturnType<typeof monthWave>; stats: ReturnType<typeof cardStats>; trackSeconds: number; duration: number
 }
-export function videoScene(rewind: Rewind, selected: string[], art: VideoScene['art'] = {}): VideoScene {
+export function videoScene(rewind: Rewind, selected: string[], art: VideoScene['art'] = {}, personal: Personal = PLAIN): VideoScene {
   const tracks = tapeTracks(rewind, selected)
-  const trackSeconds = tracks.length ? Math.min(2.4, Math.max(1.6, 12 / tracks.length)) : 0
-  return { rewind, tracks, art, wave: monthWave(rewind), stats: cardStats(rewind), trackSeconds, duration: LABEL + YEAR + trackSeconds * tracks.length + END }
+  // Notes need time to be read, so a tape that has them plays a little slower.
+  const noted = tracks.some(t => personal.notes[t.id]?.trim())
+  const trackSeconds = tracks.length ? Math.min(noted ? 3 : 2.4, Math.max(noted ? 2.4 : 1.6, (noted ? 20 : 12) / tracks.length)) : 0
+  return { personal, rewind, tracks, art, wave: monthWave(rewind), stats: cardStats(rewind), trackSeconds, duration: LABEL + YEAR + trackSeconds * tracks.length + END }
 }
 export type Moment = { part: 'label' | 'year' | 'end'; at: number } | { part: 'track'; index: number; at: number }
 /** Which part of the tape is playing at `time`, and how many seconds into it. */
@@ -85,14 +89,15 @@ function drawReel(ctx: Ctx, x: number, y: number, r: number, angle: number) {
   for (let i = 0; i < 6; i++) { ctx.rotate(Math.PI / 3); ctx.fillRect(-r * .1, -r * .78, r * .2, r * .46) }
   ctx.restore()
 }
-function drawCassette(ctx: Ctx, x: number, y: number, w: number, { name, year, progress, angle, shell = C.ink }: { name: string; year: number; progress: number; angle: number; shell?: string }) {
-  const h = w * .64
-  box(ctx, x, y, w, h, w * .045, shell)
-  ctx.beginPath(); ctx.moveTo(x + w * .276, y + h * .82); ctx.lineTo(x + w * .724, y + h * .82); ctx.lineTo(x + w * .78, y + h); ctx.lineTo(x + w * .22, y + h); ctx.fillStyle = '#383838'; ctx.fill()
+function drawCassette(ctx: Ctx, x: number, y: number, w: number, { name, year, progress, angle, look, title = '', inDeck = false }: { name: string; year: number; progress: number; angle: number; look: Look; title?: string; inDeck?: boolean }) {
+  const h = w * .64, plain = look.shell === 'ink', { shell, tray } = SHELLS[look.shell]
+  box(ctx, x, y, w, h, w * .045, plain && inDeck ? '#2c2c2c' : shell, plain ? 0 : w * .008)
+  ctx.beginPath(); ctx.moveTo(x + w * .276, y + h * .82); ctx.lineTo(x + w * .724, y + h * .82); ctx.lineTo(x + w * .78, y + h); ctx.lineTo(x + w * .22, y + h); ctx.fillStyle = plain ? '#383838' : tray; ctx.fill()
   const lx = x + w * .05, ly = y + h * .07, lw = w * .9, lh = h * .64
   ctx.save(); ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, w * .025); ctx.clip()
   ctx.fillStyle = C.cream; ctx.fillRect(lx, ly, lw, lh); ctx.fillStyle = C.cor; ctx.fillRect(lx, ly + lh * .95, lw, lh * .05)
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right'; ctx.fillStyle = C.mute; font(ctx, w * .027, MONO, 500); ctx.fillText(`${year} REWIND`, lx + lw - w * .035, ly + w * .05)
+  if (title) { ctx.textAlign = 'left'; ctx.fillStyle = C.ink; font(ctx, w * .036, HAND, 600); ctx.fillText(shorten(ctx, title, lw * .66), lx + w * .035, ly + w * .054) }
   const pen = fit(ctx, name, lw * .9, 1, [.088, .078, .068, .058, .05].map(n => n * w), HAND, 600)
   const lines = pen.lines.length === 1 && !pen.lines[0].endsWith('…') ? pen : fit(ctx, name, lw * .9, 2, [w * .05, w * .042], HAND, 600)
   ctx.beginPath(); ctx.rect(lx + lw * .04, ly, lw * .92, lh); ctx.clip()
@@ -110,6 +115,11 @@ function drawCassette(ctx: Ctx, x: number, y: number, w: number, { name, year, p
   }
   ctx.restore(); ctx.lineWidth = w * .006; ctx.strokeStyle = C.ink; ctx.stroke(); ctx.restore()
   drawReel(ctx, left, cy, wh * .38, angle); drawReel(ctx, right, cy, wh * .38, angle)
+  if (look.sticker) {
+    const { path, fill } = STICKERS[look.sticker], shape = new Path2D(path), scale = w * .15 / 24
+    ctx.save(); ctx.translate(x + w * .125, y + h * .845); ctx.rotate(-.14); ctx.scale(scale, scale); ctx.translate(-12, -12); ctx.lineJoin = 'round'
+    ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke(shape); ctx.fillStyle = fill; ctx.fill(shape); ctx.lineWidth = 1.5; ctx.strokeStyle = C.ink; ctx.stroke(shape); ctx.restore()
+  }
 }
 function drawHeader(ctx: Ctx, scene: VideoScene) {
   const y = 180
@@ -147,7 +157,7 @@ function drawDeck(ctx: Ctx, scene: VideoScene, time: number, progress: number, s
   ctx.fillStyle = C.ink; ctx.fillRect(0, DECK, W, VIDEO.height - DECK)
   const bx = M, by = DECK + 50, bw = 400, bh = 270
   box(ctx, bx - 4, by - 4, bw + 8, bh + 8, 26, '#3d3d3d'); box(ctx, bx, by, bw, bh, 22, '#000')
-  if (seated > 0) { ctx.save(); ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 22); ctx.clip(); drawCassette(ctx, bx + 15, by + 17 - (1 - back(seated)) * 300, bw - 30, { name: scene.rewind.displayName, year: scene.rewind.year, progress, angle: time * 2.6, shell: '#2c2c2c' }); ctx.restore() }
+  if (seated > 0) { ctx.save(); ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 22); ctx.clip(); drawCassette(ctx, bx + 15, by + 17 - (1 - back(seated)) * 300, bw - 30, { name: scene.rewind.displayName, year: scene.rewind.year, progress, angle: time * 2.6, look: scene.personal, inDeck: true }); ctx.restore() }
   const kx = bx + bw + 40, kw = W - M - kx
   if (finale > 0) {
     ctx.globalAlpha = finale; ctx.fillStyle = C.white; font(ctx, 54); ctx.fillText('Make your own', kx, by + 120)
@@ -181,8 +191,10 @@ function drawTrack(ctx: Ctx, scene: VideoScene, index: number, at: number, leave
   ctx.fillStyle = C.yel; font(ctx, 31, MONO, 700)
   const when = `${item.source === 'github' ? 'last commit ' : ''}${shortDate(item.date)}`
   ctx.fillText(`${String(index + 1).padStart(2, '0')}/${String(scene.tracks.length).padStart(2, '0')} · ${sourceNames[item.source]} · ${when}`.toUpperCase(), x, y + h + 66)
-  ctx.fillStyle = C.white; const title = fit(ctx, item.title, w, 3, [80, 70, 60, 52])
-  drawLines(ctx, title.lines, x, y + h + 84 + title.size, title.size * 1.04)
+  const note = scene.personal.notes[item.id]?.trim()
+  ctx.fillStyle = C.white; const title = note ? fit(ctx, item.title, w, 2, [64, 56, 48, 42]) : fit(ctx, item.title, w, 3, [80, 70, 60, 52])
+  const below = drawLines(ctx, title.lines, x, y + h + 84 + title.size, title.size * 1.04) - title.size * 1.04
+  if (note) { ctx.fillStyle = C.yel; const line = fit(ctx, note, w, 3, [42, 37, 33], HAND, 600); drawLines(ctx, line.lines, x, below + 24 + line.size, line.size * 1.2) }
   ctx.restore()
 }
 function drawEnd(ctx: Ctx, scene: VideoScene, at: number) {
@@ -226,7 +238,7 @@ export function drawFrame(ctx: Ctx, scene: VideoScene, time: number) {
     ctx.save(); ctx.globalAlpha = 1 - ramp(at, 1.55, .25); ctx.fillStyle = C.white; font(ctx, 118)
     drawLines(ctx, [`${rewind.year},`, 'on tape.'], M, 430, 116); ctx.restore()
     const w = 860, lift = Math.sin(ramp(at, 1, .3) * Math.PI / 2) * -40, y = 700 + lift + drop ** 3 * 1000
-    ctx.save(); ctx.translate(W / 2, y + w * .32); ctx.rotate((-.03 + Math.sin(at * 5) * .018) * (1 - drop)); drawCassette(ctx, -w / 2, -w * .32, w, { name: rewind.displayName, year: rewind.year, progress: 0, angle: at * 1.6 }); ctx.restore()
+    ctx.save(); ctx.translate(W / 2, y + w * .32); ctx.rotate((-.03 + Math.sin(at * 5) * .018) * (1 - drop)); drawCassette(ctx, -w / 2, -w * .32, w, { name: rewind.displayName, year: rewind.year, progress: 0, angle: at * 1.6, look: scene.personal, title: scene.personal.title }); ctx.restore()
   } else if (moment.part === 'year') {
     const at = moment.at, show = out(ramp(at, 0, .35)), leave = ramp(at, YEAR - .2, .2)
     ctx.save(); ctx.globalAlpha = show * (1 - leave); ctx.translate(0, (1 - show) * 40); ctx.fillStyle = C.white

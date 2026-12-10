@@ -4,6 +4,8 @@ import type { Highlight } from '../lib/journey'
 import type { Rewind } from '../lib/types'
 import { monthWave, shortDate, sourceNames, tapeTracks, yearPosition } from '../lib/journey'
 import { cardStats, coverageLabel } from '../lib/story'
+import type { Personal } from '../lib/personal'
+import { hasWords } from '../lib/personal'
 import SourceIcon from './SourceIcon'
 import Cassette from './Cassette'
 import Odometer from './Odometer'
@@ -23,7 +25,7 @@ function Art({ item, artwork }: { item: Highlight; artwork: Artwork | null }) {
   </div>
 }
 
-export default function Journey({ rewind, selected }: { rewind: Rewind; selected: string[] }) {
+export default function Journey({ rewind, selected, personal, wordsFromLink }: { rewind: Rewind; selected: string[]; personal: Personal; wordsFromLink: boolean }) {
   const tracks = tapeTracks(rewind, selected)
   const wave = monthWave(rewind)
   const months = wave.rows.length
@@ -128,11 +130,11 @@ export default function Journey({ rewind, selected }: { rewind: Rewind; selected
     {preparing && <p className="art-preparing" role="status">Preparing your tape…</p>}
     <div className={`journey-canvas frame-${frame < 0 ? 'poster' : rewinding ? 'rewind' : frame === 0 ? 'label' : frame === 1 ? 'year' : frame >= end ? 'end' : 'track'}`}>
       {frame < 0 && <div className="journey-poster">
-        <Cassette name={rewind.displayName} year={rewind.year} large />
+        <Cassette name={rewind.displayName} year={rewind.year} large look={personal} title={personal.title} />
         <p>{tracks.length} {tracks.length === 1 ? 'track' : 'tracks'} in date order, with the year’s public activity as the waveform.</p>
         <button disabled={preparing || !!moving} onClick={play}>{preparing ? 'Preparing your tape…' : reduced ? 'Explore your tape' : '▶ Play your tape'}</button>
       </div>}
-      {frame === 0 && <div className="journey-label" key="label"><h2><span>{rewind.displayName}</span><span className="journey-label-year">{rewind.year}</span></h2><ul className="journey-label-stats">{cardStats(rewind).map(s => <li key={s.label}><strong><Odometer value={s.value} /></strong> {s.label}</li>)}</ul></div>}
+      {frame === 0 && <div className="journey-label" key="label"><h2><span>{rewind.displayName}</span><span className="journey-label-year">{rewind.year}</span></h2>{personal.title && <p className="journey-title">{personal.title}</p>}<ul className="journey-label-stats">{cardStats(rewind).map(s => <li key={s.label}><strong><Odometer value={s.value} /></strong> {s.label}</li>)}</ul></div>}
       {rewinding && <div className="journey-rewinding"><h2><span aria-hidden="true">◀◀ </span>Rewinding</h2></div>}
       {frame === 1 && <div className="journey-year" key="year"><h2>The year at a glance</h2>
         <p className="fine">{wave.hasTotals ? <>White bars are GitHub commits; yellow bars are posts and videos published. Hatched months are quiet in public data, not zero effort.{busiest?.commits ? ` Busiest commit month: ${busiest.label}, ${busiest.commits.toLocaleString()}.` : ''}</> : 'This older snapshot has no monthly totals, so only your tracks are placed on the year.'}</p>
@@ -142,12 +144,12 @@ export default function Journey({ rewind, selected }: { rewind: Rewind; selected
         <Art item={current} artwork={artwork?.[current.id] ?? null} />
         <div><p className="track-kicker">Track {String(frame - 1).padStart(2, '0')} / {String(tracks.length).padStart(2, '0')} · {sourceNames[current.source]} · {shortDate(current.date)}</p>
           <h2><a href={current.url} target="_blank" rel="noreferrer">{current.title} <span aria-hidden="true">↗</span></a></h2>
-          {current.description && <p>{current.description}</p>}
+          {personal.notes[current.id]?.trim() ? <p className="liner-note">{personal.notes[current.id]}</p> : current.description && <p>{current.description}</p>}
           <p className="fine">{current.source === 'github' ? 'Date is the latest collected commit, not the launch.' : current.source === 'youtube' ? 'Opens on YouTube.' : 'Opens on Substack.'}</p></div>
       </article>}
       {frame >= end && !rewinding && <div className="journey-ending" key="end">
         <h2>{rewind.displayName}</h2>
-        {tracks.length ? <ol className="jcard-list">{tracks.map((t, i) => <li key={t.id} style={{ '--order': i } as CSSProperties}><span className="n">{String(i + 1).padStart(2, '0')}</span><SourceIcon source={t.source} /><a href={t.url} target="_blank" rel="noreferrer"><span className="visually-hidden">{sourceNames[t.source]}: </span>{t.title}</a></li>)}</ol>
+        {tracks.length ? <ol className="jcard-list">{tracks.map((t, i) => <li key={t.id} style={{ '--order': i } as CSSProperties}><span className="n">{String(i + 1).padStart(2, '0')}</span><SourceIcon source={t.source} /><a href={t.url} target="_blank" rel="noreferrer"><span className="visually-hidden">{sourceNames[t.source]}: </span>{t.title}</a>{personal.notes[t.id]?.trim() && <p className="liner-note">{personal.notes[t.id]}</p>}</li>)}</ol>
           : <p className="jcard-empty">No tracks on this tape. Your collected totals are below.</p>}
         <footer className="jcard-summary">
           <ul className="jcard-stats">{cardStats(rewind).map(s => <li key={s.label}><strong>{s.value.toLocaleString()}</strong> {s.label.replace('default branches', 'default\u00a0branches')}</li>)}</ul>
@@ -165,7 +167,8 @@ export default function Journey({ rewind, selected }: { rewind: Rewind; selected
       </div>}
     </div>
     <div ref={timeline} className="journey-timeline" role="group" aria-label="Tape chapters">{chapters.map((c, i) => <button key={i} aria-label={`Journey: ${c.aria}`} aria-current={frame === i ? 'step' : undefined} className={frame >= i ? 'reached' : ''} onClick={() => seek(i)}>{c.label}</button>)}</div>
-    <div className="journey-controls"><div className={`deck-bay${loaded ? ' loaded' : ''}`} aria-hidden="true">{loaded && <Cassette name={rewind.displayName} year={rewind.year} progress={wound} />}</div><button className="secondary small" disabled={frame <= 0} onClick={() => seek(frame - 1)}>← Previous</button><button className="small play-key" disabled={preparing} onClick={() => { if (playing) { sounds.key(); setPlaying(false) } else play() }}>{rewinding ? 'Rewinding…' : playing ? 'Pause' : frame >= end ? 'Replay your tape' : frame < 0 ? 'Start' : reduced ? 'Restart' : 'Resume'}</button><button className="secondary small" disabled={frame >= end} onClick={() => seek(frame + 1)}>Next →</button></div>
+    <div className="journey-controls"><div className={`deck-bay${loaded ? ' loaded' : ''}`} aria-hidden="true">{loaded && <Cassette name={rewind.displayName} year={rewind.year} progress={wound} look={personal} />}</div><button className="secondary small" disabled={frame <= 0} onClick={() => seek(frame - 1)}>← Previous</button><button className="small play-key" disabled={preparing} onClick={() => { if (playing) { sounds.key(); setPlaying(false) } else play() }}>{rewinding ? 'Rewinding…' : playing ? 'Pause' : frame >= end ? 'Replay your tape' : frame < 0 ? 'Start' : reduced ? 'Restart' : 'Resume'}</button><button className="secondary small" disabled={frame >= end} onClick={() => seek(frame + 1)}>Next →</button></div>
+    {wordsFromLink && hasWords(personal) && <p className="fine journey-note words-note" role="note">The title and notes on this tape were written by whoever shared this link, not checked by Shipped It.</p>}
     <p className="fine journey-note">Monthly figures are collected public activity, not a streak. {wave.hasTotals ? '' : 'This older snapshot has no full monthly totals. '}Missing or partial sources stay incomplete. The share link and image keep these tracks.</p>
   </section>
 }

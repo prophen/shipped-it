@@ -1,4 +1,6 @@
 import type { FactItem, Rewind, Source, SourceFacts } from './types'
+import { lookParams } from './personal'
+import type { Look } from './personal'
 export type Highlight = FactItem & { source: Source }
 export const sourceNames: Record<Source, string> = { github: 'GitHub', substack: 'Substack', youtube: 'YouTube' }
 export const MAX_FAVORITES = 9
@@ -29,9 +31,9 @@ export function journeyLink(origin: string, slug: string, selected: string[]): s
 export function sharedPicks(rewind: Rewind, search: string): string[] {
   return new URLSearchParams(search).has('pick') ? readFavorites(rewind, search) : []
 }
-export function shareImagePath(slug: string, selected: string[]): string {
-  const query = new URLSearchParams(selected.slice(0, MAX_FAVORITES).map(id => ['pick', id]))
-  return `/og/${slug}.png${selected.length ? `?${query}` : ''}`
+export function shareImagePath(slug: string, selected: string[], look?: Look): string {
+  const query = new URLSearchParams([...selected.slice(0, MAX_FAVORITES).map(id => ['pick', id]), ...(look ? lookParams(look) : [])])
+  return `/og/${slug}.png${query.size ? `?${query}` : ''}`
 }
 export function videoId(item: FactItem): string | null {
   try { const url = new URL(item.url); const id = url.searchParams.get('v'); return url.protocol === 'https:' && ['www.youtube.com', 'youtube.com'].includes(url.hostname) && url.pathname === '/watch' && id && /^[\w-]{11}$/.test(id) ? id : null } catch { return null }

@@ -1,14 +1,18 @@
 import type { Rewind } from '../../src/lib/types.ts'
 import { coverageLabel } from '../../src/lib/story.ts'
+import { lookParams, PLAIN } from '../../src/lib/personal.ts'
+import type { Look } from '../../src/lib/personal.ts'
 import { journeyLink, shareImagePath, tapeTracks } from '../../src/lib/journey.ts'
 export function escapeHtml(value: string) { return value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!) }
-export function storyHtml(template: string, rewind: Rewind, origin: string, picks: string[] = []): string {
+export function storyHtml(template: string, rewind: Rewind, origin: string, picks: string[] = [], look: Look = PLAIN): string {
   const title = `${rewind.sample ? 'Sample · ' : ''}${rewind.displayName} · Shipped It ${rewind.year}`
   const tracks = tapeTracks(rewind, picks), list = tracks.map(t => t.title).join(', ')
   const description = tracks.length ? `${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}: ${list.length > 140 ? `${list.slice(0, 139).trimEnd()}…` : list}. ${coverageLabel(rewind)}` : `${rewind.narrative.headline} ${coverageLabel(rewind)}`
-  const canonical = `${origin}/r/${rewind.slug}`, image = `${origin}${shareImagePath(rewind.slug, picks)}`
+  const canonical = `${origin}/r/${rewind.slug}`, image = `${origin}${shareImagePath(rewind.slug, picks, look)}`
   // Some sites re-read og:url instead of the pasted link, so it has to name the same tape.
-  const page = picks.length ? journeyLink(origin, rewind.slug, picks).replace(/#.*$/, '') : canonical
+  const shared = new URL(picks.length ? journeyLink(origin, rewind.slug, picks) : canonical); shared.hash = ''
+  for (const [key, value] of lookParams(look)) shared.searchParams.set(key, value)
+  const page = shared.href
   const alt = tracks.length ? `A cassette labelled ${rewind.displayName}, with its track list: ${list}` : `A cassette labelled ${rewind.displayName}, with ${rewind.year} totals`
   return template.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`).replace('</head>', `
 <meta property="og:type" content="website" />

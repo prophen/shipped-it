@@ -1,0 +1,52 @@
+import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+
+test.beforeEach(async ({ page }) => { await page.route('**/api/*-preview**', route => route.fulfill({ json: { imageUrl: null } })) })
+
+test('a tape can be decorated, annotated and shared, and the recipient is told who wrote the words', async ({ page }) => {
+  const sent: string[] = []
+  page.on('request', request => sent.push(request.url()))
+  await page.goto('/r/sample-2026')
+  await page.getByRole('radio', { name: 'Mint' }).check()
+  await page.getByRole('radio', { name: 'Star' }).check()
+  await page.getByLabel(/Tape title/).fill('Songs I finished')
+  const dock = page.getByRole('region', { name: 'Your tape' }).locator('.cassette')
+  await expect(dock.locator('.cassette-title')).toHaveText('Songs I finished')
+  await expect(dock.locator('.sticker')).toBeVisible()
+  await expect(dock).toHaveCSS('background-color', 'rgb(56, 217, 154)')
+  await page.getByRole('button', { name: 'Step 3: Play' }).click()
+  await page.getByText(/Liner notes: say why/).click()
+  await page.getByLabel('bill-buster', { exact: true }).fill('It paid for <b>itself</b>')
+  await expect(page.locator('.liner-notes summary')).toContainText('1 written')
+  await expect(page.locator('.words-note')).toHaveCount(0)
+  expect((await new AxeBuilder({ page }).include('#root').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+  const link = await page.getByLabel('Share link').inputValue()
+
+  await page.goto('about:blank')
+  await page.goto(link)
+  await expect(page.locator('.journey-poster .cassette-title')).toHaveText('Songs I finished')
+  await expect(page.locator('.words-note')).toContainText('written by whoever shared this link')
+  await page.getByRole('button', { name: /^Journey: Track 4, bill-buster/ }).click()
+  await expect(page.locator('.journey-track .liner-note')).toHaveText('It paid for <b>itself</b>')
+  await page.getByRole('button', { name: 'Journey: Finale', exact: true }).click()
+  await expect(page.locator('.jcard-list .liner-note')).toHaveCount(1)
+  expect(sent.filter(url => /finished|itself/.test(decodeURIComponent(new URL(url).pathname + new URL(url).search)))).toEqual([])
+})
+
+test('changing the design discards a finished video, and typing keeps focus', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto('/r/sample-2026#journey')
+  await page.getByText(/Liner notes: say why/).click()
+  const field = page.getByLabel('voice-memo', { exact: true })
+  await field.pressSequentially('Still going')
+  await expect(field).toHaveValue('Still going')
+  await expect(field).toBeFocused()
+  const record = page.getByRole('button', { name: /Record the video/ })
+  await expect(page.locator('.video-export')).toBeVisible()
+  test.skip(!await page.evaluate(async () => 'VideoEncoder' in window && !!(await VideoEncoder.isConfigSupported({ codec: 'avc1.640028', width: 1080, height: 1920, bitrate: 6e6, framerate: 30 }).catch(() => null))?.supported), 'This browser build has no H.264 encoder.')
+  await record.click()
+  await expect(page.getByRole('heading', { name: 'Your video is ready' })).toBeVisible({ timeout: 90_000 })
+  await field.fill('Changed')
+  await expect(page.locator('.video-done')).toHaveCount(0)
+  await expect(record).toBeEnabled()
+})
