@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/article-preview**', route => route.fulfill({ json: { imageUrl: null } }))
   await page.route('**/api/site-preview**', route => route.fulfill({ json: { sites: [], siteUrl: null, imageUrl: null, kind: 'none' } }))
 })
-const axe = async (page: Page) => (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations
+const axe = async (page: Page) => (await new AxeBuilder({ page }).include('#root').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations
 
 test('the tape shows all nine tracks, the crate shows track numbers, and a shared link keeps the picks', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
@@ -96,9 +96,9 @@ test('video player loads only on request and uses the privacy-enhanced host', as
   await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ contentType: 'text/html', body: '<html><body>Test player</body></html>' }))
   await page.goto('/r/sample-2026')
   await page.getByRole('button', { name: 'Step 2: Crate' }).click()
-  expect(await page.locator('iframe').count()).toBe(0)
+  expect(await page.locator('#root iframe').count()).toBe(0)
   await page.getByRole('button', { name: /Play video:/ }).first().click()
-  await expect(page.locator('iframe')).toHaveAttribute('src', /^https:\/\/www.youtube-nocookie.com\/embed\/[\w-]{11}\?autoplay=1$/)
+  await expect(page.locator('#root iframe')).toHaveAttribute('src', /^https:\/\/www.youtube-nocookie.com\/embed\/[\w-]{11}\?autoplay=1$/)
 })
 
 test('every collected repo is in the crate and a repo outside the summary survives sharing', async ({ page, request, context }) => {

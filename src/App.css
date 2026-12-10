@@ -250,3 +250,10 @@ form { display:grid; gap:16px; margin-top:24px; }
   .jcard-stats { grid-template-columns:1fr; font-size:16px; }
   .jcard-list a { font-size:16px; }.jcard-list li { gap:8px; }
 }
+
+/* Leave room for the hosting badge when Netlify injects it on production. */
+@media (max-width: 900px) {
+  body:has(#nl-badge-frame) .tape-dock { bottom: 76px; }
+  body:has(#nl-badge-frame) .player { padding-bottom: 174px; }
+  body:has(#nl-badge-frame) .tape-dock.open .tape-panel { max-height: calc(100dvh - 174px); }
+}
