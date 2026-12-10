@@ -4,6 +4,7 @@ import type { Rewind } from './types'
 import { prepareTrack } from './artwork'
 import { drawFrame, VIDEO, videoScene } from './videoScene'
 import type { VideoArt } from './videoScene'
+import { renderSound } from './videoSound'
 
 const BITRATE = 6_000_000
 export async function canMakeVideo(): Promise<boolean> {
@@ -43,11 +44,11 @@ async function loadFonts(text: string) {
 export interface VideoProgress { stage: 'artwork' | 'recording'; done: number }
 
 /** Renders and encodes the tape in this browser. Nothing is uploaded. Rejects with AbortError when cancelled. */
-export async function makeVideo(rewind: Rewind, selected: string[], signal: AbortSignal, onProgress: (progress: VideoProgress) => void): Promise<File> {
+export async function makeVideo(rewind: Rewind, selected: string[], sound: boolean, signal: AbortSignal, onProgress: (progress: VideoProgress) => void): Promise<File> {
   const urls: string[] = []
   onProgress({ stage: 'artwork', done: 0 })
   try {
-    const { BufferTarget, CanvasSource, Mp4OutputFormat, Output } = await import('mediabunny')
+    const { AudioBufferSource, BufferTarget, canEncodeAudio, CanvasSource, Mp4OutputFormat, Output } = await import('mediabunny')
     const { tracks } = videoScene(rewind, selected)
     const loaded = await Promise.all(tracks.map(async item => [item.id, await within(loadArt(rewind.slug, item, urls, signal), 20_000)] as const))
     const scene = videoScene(rewind, selected, Object.fromEntries(loaded))
@@ -59,8 +60,16 @@ export async function makeVideo(rewind: Rewind, selected: string[], signal: Abor
     const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() })
     const source = new CanvasSource(canvas, { codec: 'avc', bitrate: BITRATE, keyFrameInterval: 2 })
     output.addVideoTrack(source, { frameRate: VIDEO.fps })
+    let track: InstanceType<typeof AudioBufferSource> | undefined
+    if (sound) {
+      // Safari before 26 cannot write AAC itself, so it alone downloads a small encoder.
+      if (!await canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: 48_000, bitrate: 160_000 })) (await import('@mediabunny/aac-encoder')).registerAacEncoder()
+      track = new AudioBufferSource({ codec: 'aac', bitrate: 160_000 }); output.addAudioTrack(track)
+    }
     try {
+      const soundtrack = track && await renderSound(scene)
       await output.start()
+      if (track && soundtrack) { await track.add(soundtrack); track.close() }
       const frames = Math.round(scene.duration * VIDEO.fps)
       for (let i = 0; i < frames; i++) {
         signal.throwIfAborted()

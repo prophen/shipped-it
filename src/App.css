@@ -148,6 +148,7 @@ form { display:grid; gap:16px; margin-top:24px; }
 .journey-year .fine { font-size:18px; }
 .journey-poster p,.journey-track p:not(.fine):not(.track-kicker) { font-size:18px; line-height:1.55; }
 .journey-heading { padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; border-bottom:2px solid var(--ink); background:var(--ink); }.journey-heading .eyebrow { margin:0; color:var(--yel); }.journey-heading>span { font:500 14px/1.5 var(--mono); color:#ddd; }
+.journey-heading .sound-toggle { min-height:36px; padding:5px 12px; background:#2c2c2c; color:#fff; border-color:#8a8a8a; }.journey-heading .sound-toggle[aria-pressed=true] { background:var(--yel); color:var(--ink); border-color:var(--yel); }.journey-heading .eyebrow { margin-right:auto; }
 .journey-canvas { min-height:460px; position:relative; overflow:hidden; padding:28px 28px 0; }
 .journey h2 { font-size:clamp(36px,4.6vw,60px); line-height:.95; margin:10px 0 14px; color:#fff; }
 .journey-poster { text-align:center; padding:28px 0 40px; display:grid; justify-items:center; gap:16px; }
@@ -216,6 +217,7 @@ form { display:grid; gap:16px; margin-top:24px; }
 .video-export { margin:0 0 36px; padding:24px; border:2.5px solid var(--ink); border-radius:18px; background:var(--paper); }.video-export h2 { font-size:28px; margin:0 0 4px; }.video-export .fine { margin:0 0 16px; max-width:560px; }
 .video-export .recording { margin-top:0; }.video-export .recording button { margin-top:14px; }
 .video-export progress { width:100%; height:12px; margin:2px 0 10px; appearance:none; border:0; border-radius:6px; overflow:hidden; background:#3d3d3d; }.video-export progress::-webkit-progress-bar { background:#3d3d3d; }.video-export progress::-webkit-progress-value { background:var(--yel); }.video-export progress::-moz-progress-bar { background:var(--yel); }
+.video-sound { margin:0 0 16px; font-size:14px; }.video-sound input { margin-top:4px; width:18px; height:18px; accent-color:var(--cob); flex-shrink:0; }
 .video-done { display:flex; align-items:center; gap:28px; }.video-done video { width:min(230px,42%); aspect-ratio:9/16; background:var(--ink); border-radius:14px; flex-shrink:0; }.video-done h2:focus { outline:none; }
 .share-actions { margin-top:8px; }.share-actions h2 { font-size:28px; margin:0 0 4px; }.share-actions input { margin-top:14px; font:500 12.5px var(--mono); }
 .share-card-heading { font-size:22px; margin:36px 0 4px; }

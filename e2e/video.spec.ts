@@ -25,7 +25,9 @@ test('the tape exports as a vertical MP4 that plays back and downloads', async (
   expect(await video.evaluate((v: HTMLVideoElement) => v.duration)).toBeGreaterThan(15)
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download video' }).click()])
   expect(download.suggestedFilename()).toBe('shipped-it-2026-nikema-prophet.mp4')
-  expect((await readFile(await download.path())).subarray(4, 8).toString()).toBe('ftyp')
+  const file = await readFile(await download.path())
+  expect(file.subarray(4, 8).toString()).toBe('ftyp')
+  expect(file.includes('mp4a')).toBe(false)
 })
 
 test('recording can be cancelled, and changing the tape discards the old video', async ({ page }) => {

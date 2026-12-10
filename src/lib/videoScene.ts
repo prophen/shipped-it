@@ -14,6 +14,7 @@ const accent: Record<Highlight['source'], string> = { github: C.mint, substack: 
 const letter: Record<Highlight['source'], string> = { github: 'R', substack: 'P', youtube: 'V' }
 const lane: Record<Highlight['source'], number> = { github: .22, substack: .44, youtube: .66 }
 const LABEL = 1.9, YEAR = 3.2, END = 4.4, SWAP = .36
+export const VIDEO_TIMING = { LABEL, YEAR, END }
 
 export interface VideoArt { image: CanvasImageSource; width: number; height: number; credit?: string }
 export interface VideoScene {

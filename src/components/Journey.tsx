@@ -8,6 +8,8 @@ import SourceIcon from './SourceIcon'
 import Cassette from './Cassette'
 import Odometer from './Odometer'
 import { wait } from '../lib/tapeMotion'
+import { hush, setSound, soundAvailable, soundOn, sounds, startMusic, stopMusic } from '../lib/tapePlayer'
+import { beatFor, energyAt } from '../lib/tapeSynth'
 import { prepareTrack, artworkSnapshot, allArtworkSettled } from '../lib/artwork'
 import type { Artwork } from '../lib/artwork'
 
@@ -33,6 +35,7 @@ export default function Journey({ rewind, selected }: { rewind: Rewind; selected
   // Moments between frames: the tape dropping into the deck, or winding back to the start.
   const [moving, setMoving] = useState<'insert' | 'rewind' | null>(null)
   const [artwork, setArtwork] = useState<Record<string, Artwork | null> | null>(null)
+  const [sound, setSoundState] = useState(soundOn)
   const request = useRef(0)
   const root = useRef<HTMLElement>(null)
   const timeline = useRef<HTMLDivElement>(null)
@@ -63,11 +66,34 @@ export default function Journey({ rewind, selected }: { rewind: Rewind; selected
   const head = current ? yearPosition(rewind, current.date, months) : frame === 1 ? 1 : 0
   const points = tracks.map(t => ({ x: yearPosition(rewind, t.date, months) * 100, y: lane[t.source] }))
   const busiest = wave.rows.reduce((a, b) => b.commits > a.commits ? b : a, wave.rows[0])
+  // Where the music is in the year: following the sweep on the overview, then each track's own month.
+  const scene = useRef({ frame, started: 0 })
+  useEffect(() => { scene.current = { frame, started: performance.now() } }, [frame, playing])
+  const score = useRef<{ beat: number; untilDownbeat: () => number; energy: () => number }>({ beat: 0, untilDownbeat: () => 0, energy: () => 0 })
+  useEffect(() => {
+    const elapsed = () => performance.now() - scene.current.started
+    score.current = {
+      beat: beatFor(trackMs / 1000),
+      untilDownbeat: () => { const { frame: f } = scene.current; return Math.max(0, (f === 0 ? LABEL_MS + YEAR_MS : f === 1 ? YEAR_MS : trackMs) - elapsed()) / 1000 },
+      energy: () => { const { frame: f } = scene.current; return f < 1 ? 0 : energyAt(wave, f === 1 ? elapsed() / YEAR_MS : yearPosition(rewind, tracks[f - 2]?.date ?? '', months)) },
+    }
+  })
+  useEffect(() => {
+    if (!playing || !sound) return
+    const { beat, untilDownbeat } = score.current
+    startMusic(beat, untilDownbeat(), () => score.current.energy())
+    return () => stopMusic()
+  }, [playing, sound])
+  useEffect(() => { if (playing && frame >= 2 && frame < end) sounds.track(frame - 2) }, [playing, frame, end])
+  const wasPlaying = useRef(false)
+  useEffect(() => { if (wasPlaying.current && !playing && frame >= end) sounds.finish(); wasPlaying.current = playing }, [playing, frame, end])
+  useEffect(() => () => hush(), [])
   async function startAt(next: number, autoplay: boolean) {
     const token = ++request.current
     setPlaying(false)
     const move = !autoplay ? null : frame < 0 ? 'insert' : frame >= end ? 'rewind' : null
     setMoving(move)
+    if (move === 'insert') sounds.insert(); else if (move === 'rewind') sounds.rewind(REWIND_MS / 1000)
     const moved = move && wait(move === 'insert' ? INSERT_MS : REWIND_MS)
     const pending = Promise.all(tracks.map(item => prepareTrack(rewind.slug, item)))
     if (!allArtworkSettled(rewind.slug, tracks)) {
@@ -83,11 +109,12 @@ export default function Journey({ rewind, selected }: { rewind: Rewind; selected
     if (moving) return
     // The finale is taller than the other frames, so bring the screen back before winding to the start.
     if (root.current && root.current.getBoundingClientRect().top < 0) root.current.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
-    if (frame < 0 || frame >= end || reduced || !artwork) { void startAt(0, !reduced); return }
-    setPlaying(true)
+    if (frame < 0 || frame >= end || reduced || !artwork) { if (reduced) sounds.key(); void startAt(0, !reduced); return }
+    sounds.key(); setPlaying(true)
   }
   function seek(next: number) {
     const target = Math.max(0, Math.min(end, next))
+    hush(); sounds.key()
     if ((!artwork || moving) && target >= 2 && target < end) { void startAt(target, false); return }
     request.current++; setPreparing(false); setMoving(null); setPlaying(false); setFrame(target)
   }
@@ -97,7 +124,7 @@ export default function Journey({ rewind, selected }: { rewind: Rewind; selected
   const wound = rewinding || frame < 0 ? 0 : frame / end
   const loaded = frame >= 0 || moving === 'insert'
   return <section ref={root} className={`journey${playing ? ' is-playing' : ''}${moving ? ` is-${moving}` : ''}`} aria-label="Your year in motion" data-journey-controls>
-    <div className="journey-heading"><p className="eyebrow">Your year in motion</p><span>{reduced ? 'At your pace · reduced motion' : `About ${totalSeconds} seconds · no sound`}</span></div>
+    <div className="journey-heading"><p className="eyebrow">Your year in motion</p><span>{reduced ? 'At your pace · reduced motion' : `About ${totalSeconds} seconds`}</span>{soundAvailable() && <button className="small sound-toggle" aria-label="Sound" aria-pressed={sound} onClick={() => { setSound(!sound); setSoundState(!sound) }}><span aria-hidden="true">♪ </span>Sound {sound ? 'on' : 'off'}</button>}</div>
     {preparing && <p className="art-preparing" role="status">Preparing your tape…</p>}
     <div className={`journey-canvas frame-${frame < 0 ? 'poster' : rewinding ? 'rewind' : frame === 0 ? 'label' : frame === 1 ? 'year' : frame >= end ? 'end' : 'track'}`}>
       {frame < 0 && <div className="journey-poster">
@@ -138,7 +165,7 @@ export default function Journey({ rewind, selected }: { rewind: Rewind; selected
       </div>}
     </div>
     <div ref={timeline} className="journey-timeline" role="group" aria-label="Tape chapters">{chapters.map((c, i) => <button key={i} aria-label={`Journey: ${c.aria}`} aria-current={frame === i ? 'step' : undefined} className={frame >= i ? 'reached' : ''} onClick={() => seek(i)}>{c.label}</button>)}</div>
-    <div className="journey-controls"><div className={`deck-bay${loaded ? ' loaded' : ''}`} aria-hidden="true">{loaded && <Cassette name={rewind.displayName} year={rewind.year} progress={wound} />}</div><button className="secondary small" disabled={frame <= 0} onClick={() => seek(frame - 1)}>← Previous</button><button className="small play-key" disabled={preparing} onClick={() => playing ? setPlaying(false) : play()}>{rewinding ? 'Rewinding…' : playing ? 'Pause' : frame >= end ? 'Replay your tape' : frame < 0 ? 'Start' : reduced ? 'Restart' : 'Resume'}</button><button className="secondary small" disabled={frame >= end} onClick={() => seek(frame + 1)}>Next →</button></div>
+    <div className="journey-controls"><div className={`deck-bay${loaded ? ' loaded' : ''}`} aria-hidden="true">{loaded && <Cassette name={rewind.displayName} year={rewind.year} progress={wound} />}</div><button className="secondary small" disabled={frame <= 0} onClick={() => seek(frame - 1)}>← Previous</button><button className="small play-key" disabled={preparing} onClick={() => { if (playing) { sounds.key(); setPlaying(false) } else play() }}>{rewinding ? 'Rewinding…' : playing ? 'Pause' : frame >= end ? 'Replay your tape' : frame < 0 ? 'Start' : reduced ? 'Restart' : 'Resume'}</button><button className="secondary small" disabled={frame >= end} onClick={() => seek(frame + 1)}>Next →</button></div>
     <p className="fine journey-note">Monthly figures are collected public activity, not a streak. {wave.hasTotals ? '' : 'This older snapshot has no full monthly totals. '}Missing or partial sources stay incomplete. The share image keeps your totals; the link keeps your tracks.</p>
   </section>
 }

@@ -1,3 +1,5 @@
+import { sounds } from './tapePlayer'
+
 // Decorative motion that crosses component boundaries (crate card -> tape). State never depends on it.
 export function motionAllowed() { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches }
 export const wait = (ms: number) => new Promise<void>(resolve => { setTimeout(resolve, ms) })
@@ -20,7 +22,8 @@ function makeGhost(card: HTMLElement, title: string): HTMLElement {
 
 /** Call after the pick is saved. Lifts the artwork off the card and drops it into the tape. */
 export function flyToTape(button: HTMLElement, id: string, title: string) {
-  if (!motionAllowed() || !button.animate) return
+  sounds.prepare()
+  if (!motionAllowed() || !button.animate) { sounds.drop(); return }
   button.animate([{ transform: 'scale(1.5) rotate(-9deg)', opacity: .3 }, { transform: 'scale(.92) rotate(2deg)', opacity: 1, offset: .65 }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.3,0,.2,1)' })
   const card = button.closest<HTMLElement>('.crate-card'), target = landingSpot()
   if (!card || !target) return
@@ -39,6 +42,7 @@ export function flyToTape(button: HTMLElement, id: string, title: string) {
   ], { duration: 620, fill: 'forwards' })
   const land = () => {
     ghost.remove()
+    sounds.drop()
     target.animate([{ transform: 'none' }, { transform: 'translateY(5px) scale(.975)', offset: .3 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' })
     for (const reel of target.querySelectorAll('.reel')) reel.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 900, easing: 'cubic-bezier(.2,.7,.2,1)' })
     const row = [...document.querySelectorAll<HTMLElement>('.tracklist [data-track]')].find(li => li.dataset.track === id)

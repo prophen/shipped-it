@@ -24,6 +24,7 @@
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/newsreader": "^5.3.1",
     "@fontsource/playpen-sans": "^5.3.1",
+    "@mediabunny/aac-encoder": "^1.66.6",
     "@netlify/database": "^2.0.4",
     "@netlify/functions": "^6.2.0",
     "@resvg/resvg-wasm": "^2.6.2",
