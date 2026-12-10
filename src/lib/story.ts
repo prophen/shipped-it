@@ -12,6 +12,8 @@ function isPartial(rewind: Rewind) {
 function isImported(rewind: Rewind) {
   return rewind.factSheet.sources.some(s => s.coverage.completeness === 'imported')
 }
+/** True when some requested public history is missing, so short formats can say so. */
+export const isLimited = isPartial
 /** The conservative end of coverage: the earliest source end date. */
 function coveredThrough(rewind: Rewind): string | null {
   return rewind.factSheet.sources.map(s => s.coverage.periodEnd ?? '').sort()[0] || null

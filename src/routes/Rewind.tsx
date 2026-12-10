@@ -10,6 +10,7 @@ import Tape from '../components/Tape'
 import Journey from '../components/Journey'
 import CoverageNote from '../components/CoverageNote'
 import ScaledShareCard from '../components/ScaledShareCard'
+import VideoExport from '../components/VideoExport'
 import Odometer from '../components/Odometer'
 import { flyToTape, refuseTrack } from '../lib/tapeMotion'
 
@@ -112,6 +113,7 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
           {index === 1 && <Crate rewind={rewind} tracks={trackIds} suggested={suggested} onToggle={toggle} />}
           {index === PLAY && <>
             <Journey key={trackIds.join('|')} rewind={rewind} selected={trackIds} />
+            <VideoExport key={`video:${trackIds.join('|')}`} rewind={rewind} selected={trackIds} />
             <section className="share-actions" aria-label="Share this rewind"><h2>Share the tape</h2><p className="fine">The link keeps these {tracks.length} tracks. It can’t edit or delete the rewind.</p><div className="actions"><button onClick={() => void copy(link, 'Rewind link copied.')}>Copy share link</button><a className="button secondary" href={`/og/${rewind.slug}.png`} target="_blank" rel="noreferrer">Open share image</a><a href="/">Make your own rewind</a></div><input aria-label="Share link" readOnly value={link} onFocus={e => e.target.select()} /></section>
             <h2 className="share-card-heading">Share image</h2><p className="fine">What link previews show: your totals, not your tracks.</p><ScaledShareCard rewind={rewind} />
           </>}

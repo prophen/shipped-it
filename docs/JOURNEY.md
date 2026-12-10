@@ -68,3 +68,9 @@ Validation: build/lint and 62 unit tests pass. The 19 existing hosted browser ch
 ## Tape motion
 
 Adding a track flies its artwork from the crate into the tape (`src/lib/tapeMotion.ts`). Playing drops the cassette into a deck whose reels wind from left to right as tracks pass; replaying winds the year back first. Totals roll like a tape counter, and the generation wait shows a tape being recorded, without a percentage because the server does not report one. The rewind is a single continuous scene rather than flashing back through every track. Motion is decorative: state changes first, choosing a chapter cancels any sequence, and reduced motion skips all of it. Covered by `e2e/motion.spec.ts`.
+
+## Video export
+
+The Play step can save the tape as a 1080×1920, 30 fps, silent H.264 MP4. `src/lib/videoScene.ts` draws every frame as a pure function of time, so it is independent of the on-screen CSS animation; `src/lib/videoExport.ts` loads artwork and fonts, encodes with WebCodecs through [Mediabunny](https://mediabunny.dev) (MPL-2.0, loaded only on the Play step) and returns a file. Nothing is uploaded and no server renders anything. Length is 9–30 seconds depending on the tape.
+
+Sample and partial rewinds carry a badge on every frame, and the ending repeats the coverage statement. Screenshot credits match playback. YouTube images are fetched as CORS blobs at a larger size; a track whose artwork does not arrive uses its title card. Browsers without an H.264 encoder get an explanation and keep the link and image. `e2e/video.spec.ts` exports, plays and downloads a real file, and skips only where the browser build cannot encode.
