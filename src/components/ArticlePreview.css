@@ -1,0 +1,23 @@
+.article-preview { min-width:0; }
+.article-preview-card { display:flex; flex-direction:column; flex:1; }
+.article-preview .article-cover { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; opacity:0; transition:opacity .25s ease; }
+.article-preview .article-cover.is-loaded { opacity:1; }
+.article-preview .article-copy { padding:18px; display:flex; flex-direction:column; gap:12px; flex:1; border-top:1px solid #d0d3d8; }
+.article-preview:not(.has-cover) .article-copy { border-top:3px solid var(--ink); }
+.article-preview .article-byline { display:flex; flex-direction:column; gap:4px; margin:0; font:500 12px/1.4 var(--sans); color:var(--mute); overflow-wrap:anywhere; }
+.article-preview .article-byline span { color:var(--ink); font-weight:600; }
+.crate-card .article-preview h3 { margin:0; padding:0; font-family:var(--serif); font-size:24px; font-weight:600; font-stretch:normal; line-height:1.15; letter-spacing:-.012em; overflow-wrap:break-word; }
+.article-preview .article-excerpt { margin:0 0 8px; font-size:14px; line-height:1.55; color:#454a52; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+.article-preview .tape-button { margin-top:auto; align-self:flex-start; }
+.article-preview-art { position:absolute; inset:0; display:grid; align-items:center; background:var(--paper); }
+.article-preview-art > * { grid-area:1/1; }
+.article-preview-art .article-cover { height:100%; object-fit:contain; }
+.article-preview .article-art-fallback { padding:20px; display:flex; flex-direction:column; gap:12px; transition:opacity .25s ease; }
+.article-preview .article-art-fallback.is-hidden { opacity:0; }
+.article-preview .article-art-fallback small { font:500 12px var(--mono); color:var(--mute); }
+.article-preview .article-art-fallback span { font:600 clamp(22px,3vw,34px)/1.15 var(--serif); letter-spacing:-.015em; }
+@media(max-width:600px) {
+  .crate-grid:has(.crate-substack) { grid-template-columns:1fr; }
+  .article-preview .article-copy { padding:20px; }
+  .article-preview .article-byline { flex-direction:row; flex-wrap:wrap; justify-content:space-between; gap:6px 16px; }
+}

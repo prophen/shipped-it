@@ -1,0 +1,12 @@
+@import '@fontsource/dm-sans/400.css';
+@import '@fontsource/dm-sans/700.css';
+@import '@fontsource/fraunces/400.css';
+:root { font-family: 'DM Sans', sans-serif; color: #f5f0e7; background: #111a22; font-synthesis: none; line-height: 1.6; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+a { color: #f6b97a; text-underline-offset: 4px; }
+button,input { font: inherit; }
+button,a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #f6b97a; outline-offset: 5px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+::selection { background: #f6b97a; color: #111a22; }

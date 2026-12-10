@@ -1,0 +1,25 @@
+/* Type: Archivo (grotesque with a width axis) for interface, data and condensed display; Playpen Sans (a
+   handwriting face drawn for legibility) for the hand-labelled tape; Newsreader only for Substack headlines. */
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/playpen-sans/600.css';
+@import '@fontsource/newsreader/600.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/700.css';
+:root {
+  --cream: #e7e9ec; --paper: #ffffff; --ink: #121212; --mute: #4c5158; --rule: #c3c8cf;
+  --cob: #2131d6; --cob-deep: #1824a8; --yel: #ffd12e; --cor: #ff5a45; --mint: #38d99a;
+  --sans: 'Archivo Variable', 'Archivo', system-ui, sans-serif; --hand: 'Playpen Sans', 'Comic Neue', system-ui, sans-serif;
+  --serif: 'Newsreader', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--sans); font-optical-sizing: auto; color: var(--ink); background: var(--cream);
+  font-synthesis: none; line-height: 1.55; color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: var(--cream); }
+a { color: var(--cob); text-underline-offset: 3px; }
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--cob); outline-offset: 3px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+::selection { background: var(--yel); color: var(--ink); }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

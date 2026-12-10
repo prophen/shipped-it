@@ -1,0 +1,15 @@
+.repo-site-preview { position:relative; width:100%; background:#15262d; color:#f4efe5; animation:repo-preview-in .18s ease-out; }
+.repo-site-preview.repo-site-preview-sentinel { display:block; height:0; overflow:hidden; animation:none; }
+.repo-site-preview .repo-site-preview-image { display:block; aspect-ratio:16/9; overflow:hidden; color:inherit; }
+.repo-site-preview .repo-site-preview-image img { width:100%; height:100%; object-fit:cover; object-position:top; display:block; opacity:0; transition:opacity .25s ease; }
+.repo-site-preview.is-loaded .repo-site-preview-image img { opacity:1; }
+.repo-site-preview .repo-site-preview-caption { padding:7px 10px; font:11px/1.5 'DM Sans',sans-serif; }
+.repo-site-preview .repo-site-preview-caption a { color:#efd1a3; overflow-wrap:anywhere; }
+.repo-site-preview details { margin-top:4px; }.repo-site-preview summary { cursor:pointer; font-size:11px; padding:4px 0; color:#e5e9e7; }
+.repo-site-preview .repo-site-preview-options { display:grid; gap:8px; padding:8px 0; }.repo-site-preview label { display:grid; gap:4px; font-size:11px; }
+.repo-site-preview select { width:100%; max-width:100%; color:#f5f0e7; background:#15262d; border:1px solid #98aaa9; padding:7px; font-size:11px; }
+.repo-site-preview button { font:11px/1.4 'DM Sans',sans-serif; background:transparent; border:1px solid #98aaa9; color:#f5f0e7; padding:8px; min-height:36px; border-radius:3px; cursor:pointer; }
+.repo-site-preview small { color:#c9d2d4; }.repo-site-preview .repo-site-preview-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.repo-site-preview.repo-site-preview-art { position:absolute; inset:0; height:100%; animation:none; opacity:0; transition:opacity .25s ease; }.repo-site-preview.repo-site-preview-art.is-loaded { opacity:1; }.repo-site-preview-art .repo-site-preview-image { height:100%; aspect-ratio:auto; }.repo-site-preview-art .repo-site-preview-caption { position:absolute; inset:auto 0 0; background:#15262df2; }
+@keyframes repo-preview-in { from { opacity:0; } to { opacity:1; } }
+@media(prefers-reduced-motion:reduce) { .repo-site-preview { animation:none; } }

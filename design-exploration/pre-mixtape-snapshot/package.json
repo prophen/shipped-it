@@ -1,0 +1,46 @@
+{
+  "name": "shipped-it",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && tsc -p tsconfig.server.json && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "dev:netlify": "netlify dev",
+    "db:migrate": "netlify database migrations apply",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/fraunces": "^5.3.1",
+    "@netlify/database": "^2.0.4",
+    "@netlify/functions": "^6.2.0",
+    "@resvg/resvg-wasm": "^2.6.2",
+    "fast-xml-parser": "^5.12.1",
+    "openai": "^7.71.0",
+    "papaparse": "^5.7.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "satori": "^0.64.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@netlify/database-dev": "^1.0.2",
+    "@netlify/vite-plugin": "^3.2.0",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.6",
+    "@types/papaparse": "^5.5.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "netlify-cli": "^27.23.1",
+    "oxlint": "^1.94.0",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.0"
+  },
+  "license": "MIT"
+}

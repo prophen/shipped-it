@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direction C · Constellation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+.board{font-family:var(--font-sans,system-ui);color:var(--foreground)}
+.board h1{font-size:20px;margin:0 0 4px}
+.board .thesis{color:var(--muted-foreground);font-size:13.5px;line-height:1.45;margin:0 0 10px;max-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font:500 11px/1 var(--font-mono,monospace);border:1px solid var(--border);border-radius:999px;padding:5px 8px;color:var(--muted-foreground)}
+.lbl{font:600 10.5px/1 var(--font-mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground);margin:18px 0 8px}
+.mock{border-radius:var(--radius,10px);overflow:hidden;box-shadow:0 0 0 1px var(--border)}
+.row{display:flex;gap:16px;align-items:flex-start}
+.note{font-size:12.5px;line-height:1.5;color:var(--muted-foreground);margin:6px 0 0}
+.note b{color:var(--foreground);font-weight:600}
+
+.C{--sky:#0A0F24;--sky2:#121A3A;--line:#2A3566;--star:#E9EDFF;--dim:#7D88B8;--gold:#F6C453;--rose:#FF8FA3;--cyan:#7FE3F0;
+ background:radial-gradient(ellipse at 60% 40%,#16204A 0,var(--sky) 65%);color:var(--star);font-family:'Space Grotesk',system-ui,sans-serif}
+.C .serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400}
+.C button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.C svg text{font-family:'Space Grotesk'}
+.shp{display:inline-block;vertical-align:middle}
+
+.desk{width:1280px;height:800px;zoom:.55;display:grid;grid-template-rows:64px 1fr}
+.desk header{display:flex;align-items:center;gap:22px;padding:0 28px;border-bottom:1px solid var(--line)}
+.desk header small{font:600 11px 'Space Grotesk';letter-spacing:.16em;color:var(--dim)}
+.desk header b{font-size:30px}
+.seg2{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin-left:auto;font-size:13px;font-weight:600}
+.seg2 span{padding:7px 13px;border-radius:999px;color:var(--dim)}.seg2 span.on{background:var(--star);color:var(--sky)}
+.trace{background:var(--gold)!important;color:var(--sky)!important;font-weight:700!important;padding:11px 18px;border-radius:999px;font-size:14px!important}
+.dbody{display:grid;grid-template-columns:300px 1fr 300px;min-height:0}
+.detail{padding:24px;display:flex;flex-direction:column;gap:12px;border-right:1px solid var(--line)}
+.detail .k{font:600 11px 'Space Grotesk';letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.detail h3{font-size:34px;line-height:1.02;margin:0}
+.detail p{margin:0;color:#C3C9E8;font-size:14px;line-height:1.4}
+.detail img{width:100%;border-radius:10px;display:block;border:1px solid var(--line)}
+.light{display:flex;align-items:center;gap:10px;border:1.5px solid var(--gold);color:var(--gold)!important;border-radius:999px;padding:10px 14px!important;font-weight:700!important;font-size:14px!important;width:max-content}
+.light.on{background:var(--gold);color:var(--sky)!important}
+.detail .fine{font-size:11.5px;color:var(--dim);line-height:1.4}
+.legend{margin-top:auto;display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:#C3C9E8}
+.skywrap{position:relative;display:grid;place-items:center}
+.side{padding:24px 22px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+.side h4{margin:0;font-size:30px;line-height:1}
+.side .cnt{font-size:13px;color:var(--dim)}
+.stars9{display:flex;gap:6px}
+.stars9 i{font-style:normal;width:26px;height:26px;display:grid;place-items:center;font-size:18px;color:var(--line)}
+.stars9 i.f{color:var(--gold);text-shadow:0 0 10px rgba(246,196,83,.7)}
+.mix{display:flex;gap:14px;font-size:13px;color:#C3C9E8}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.4;color:#C3C9E8;background:rgba(255,255,255,.02)}
+.box b{color:var(--star)}
+.disc{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-weight:600;font-size:14px}
+.kbd{font-size:12px;color:var(--dim);line-height:1.8;margin-top:auto}
+.kbd kbd{font:600 11px 'Space Grotesk';border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--star)}
+.btnrow{display:flex;gap:8px}
+.btnrow button{border:1px solid var(--line);border-radius:999px;padding:9px 13px;font-weight:600;font-size:13px}
+.btnrow button.k{background:var(--star);color:var(--sky);border-color:var(--star)}
+
+.phone{width:390px;height:800px;zoom:.58;border-radius:34px;overflow:hidden;position:relative;box-shadow:0 0 0 8px #111,0 0 0 9px #444}
+.ph-top{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font:600 13px 'Space Grotesk'}
+.ph-hd{padding:0 18px 8px;display:flex;justify-content:space-between;align-items:end}
+.ph-hd b{font-size:34px;line-height:1}
+.ph-hd .seg2{margin:0;font-size:11px}.ph-hd .seg2 span{padding:5px 9px}
+.lanes{display:grid;grid-template-columns:44px repeat(3,1fr);font-size:10.5px;color:var(--dim);padding:6px 14px;border-bottom:1px solid var(--line);gap:6px;text-align:center}
+.mrow{display:grid;grid-template-columns:44px repeat(3,1fr);gap:6px;padding:7px 14px;border-bottom:1px solid rgba(42,53,102,.6);align-items:center;position:relative}
+.mrow .m{font-weight:600;font-size:13px;color:var(--dim);position:relative;z-index:1}
+.mrow .cb{position:absolute;left:14px;top:50%;height:22px;transform:translateY(-50%);background:linear-gradient(90deg,rgba(127,227,240,.18),transparent);border-radius:4px}
+.mrow .lane{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;position:relative;z-index:1}
+.mrow.q{color:var(--dim);font-size:12px;font-style:italic;display:block;text-align:center;padding:10px;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.04) 6px 7px)}
+.mrow .lane svg{display:block}
+.pcard{position:absolute;left:10px;right:10px;bottom:86px;background:var(--sky2);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:96px 1fr;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.pcard img{width:96px;border-radius:8px}
+.pcard .k{font-size:10.5px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.pcard b{display:block;font-size:15px;line-height:1.2;margin:3px 0 8px}
+.pcard .light{padding:6px 10px!important;font-size:12px!important}
+.cbar{position:absolute;left:10px;right:10px;bottom:16px;border:1px solid var(--line);background:rgba(10,15,36,.92);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.cbar .stars9 i{width:20px;height:20px;font-size:15px}
+.cbar b{font-size:13px;white-space:nowrap}
+.cbar .trace{margin-left:auto;padding:8px 12px;font-size:12px!important}
+
+.states{display:grid;grid-template-columns:repeat(4,1fr)}
+.st{padding:12px;font-size:13px;line-height:1.4;color:#C3C9E8;border-right:1px solid var(--line)}
+.st:last-child{border:0}
+.st .k{font:600 10px 'Space Grotesk';letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:8px}
+.st .stars9{margin-bottom:8px;gap:2px}.st .stars9 i{width:auto;flex:1;font-size:14px;height:18px}
+.st b{color:var(--star)}
+.st .toast{border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:7px 8px;font-size:12px;margin:2px 0 6px}
+
+.stage{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden}
+.stage [data-from]{opacity:0;transition:none}
+.stage [data-from].on{opacity:1;transition:opacity .6s ease,transform .9s cubic-bezier(.2,.8,.2,1),stroke-dashoffset .8s ease}
+.stage svg{position:absolute;right:-2%;top:3%;height:94%}
+.stage .seg{stroke-dashoffset:var(--l)}.stage .seg.on{stroke-dashoffset:0}
+.stage .bloom{transform-box:fill-box;transform-origin:center;transform:scale(.2)}.stage .bloom.on{transform:scale(1)}
+.cap{position:absolute;left:4.5%;top:50%;width:35%;transform:translate(0,-40%)}
+.cap.on{transform:translate(0,-50%)}
+.cap .k{font-size:10.5px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;font-weight:600}
+.cap h4{font-size:20px;line-height:1.08;margin:6px 0 6px;font-weight:600}
+.cap p{margin:0;color:#C3C9E8;font-size:13px;line-height:1.35}
+.cap img{width:70%;border-radius:8px;margin-top:10px;display:block;border:1px solid var(--line)}
+.cap .fine{font-size:10.5px;color:var(--dim);margin-top:8px;display:block}
+.ttl{position:absolute;left:4.5%;top:50%;transform:translateY(-50%);width:38%}
+.ttl b{font-size:58px;line-height:.95;display:block}
+.ttl span{font-size:12px;color:var(--dim);letter-spacing:.06em;display:block;margin-top:10px;line-height:1.5}
+.ctrl{display:flex;align-items:center;gap:8px;padding:9px 12px;font:600 11px 'Space Grotesk';border-top:1px solid var(--line);background:var(--sky)}
+.ctrl button{border:1px solid var(--line)!important;border-radius:999px;padding:5px 10px!important}
+.ctrl .chap{display:flex;gap:4px;flex:1}
+.ctrl .chap button{flex:1;border:0!important;background:var(--sky2)!important;border-radius:999px;padding:6px 2px!important;font-size:10px;color:var(--dim)}
+.ctrl .chap button.cur{background:var(--gold)!important;color:var(--sky)}
+.beats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.beats div{font-size:12px;line-height:1.4;color:var(--muted-foreground);border-top:2px solid var(--border);padding-top:6px}
+.beats b{display:block;color:var(--foreground);font:600 11px var(--font-mono,monospace)}
+@keyframes tw{50%{opacity:.25}}
+.tw{animation:tw 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.stage [data-from].on{transition:none}.tw{animation:none}}
+</style></head>
+<body>
+<div class="board">
+  <h1>C · Constellation</h1>
+  <p class="thesis">The year as a circular sky map. Every public item is a star placed by date, with commits shown as a faint glow around the ring. Picking a favourite <b>lights</b> its star, and your nine lit stars join into a constellation, your shape of 2026. A full list view sits one toggle away for keyboard, screen-reader and fast-scan use.</p>
+  <div class="chips"><span>Radial map + list toggle</span><span>Space Grotesk / Instrument Serif</span><span>Sweep, trace, bloom</span><span>Quiet, cosmic</span></div>
+
+  <div class="lbl">Desktop · exploring the sky, lighting stars (1280 wide, scaled)</div>
+  <div class="mock C"><div class="desk" id="desk"></div></div>
+
+  <div class="lbl">Mobile · month-lane sky with focus card → portrait finale frame</div>
+  <div class="row"><div class="C phone" id="ph1"></div><div class="C phone" id="ph2"></div></div>
+
+  <div class="lbl">Favorites: how lit stars behave</div>
+  <div class="states C mock" id="states"></div>
+
+  <div class="lbl">Finale · “Trace the year” (live; a 16 s cut of the ~35 s piece)</div>
+  <div class="mock C"><div class="stage" id="stage"></div><div class="ctrl" id="ctrl"></div></div>
+  <div class="beats">
+    <div><b>0–2 s · Sky</b>Every item fades in as a star in its lane: repos, posts and videos.</div>
+    <div><b>2–4.5 s · Sweep</b>A clock hand sweeps Jan→Dec and lights the monthly commit glow. The Feb–Jul arc stays dashed: quiet in public data.</div>
+    <div><b>4.5–13 s · Trace</b>A gold line draws from pick to pick in date order; each star blooms and its card appears.</div>
+    <div><b>13–16 s · Name it</b>The finished constellation, numbered, titled “Nikema · 2026”, with replay and share.</div>
+  </div>
+  <p class="note"><b>Why it works:</b> the most original and screenshot-worthy of the three; your favourites literally become a picture of the year. <b>Risk:</b> a radial chart is harder to read and use. It needs the list view and keyboard lanes to be first-class, and dense months (Sep–Oct) crowd the stars.</p>
+</div>
+
+<script>/*DATA*/</script>
+<script>
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const by=id=>D.items.find(i=>i.id==id), fd=d=>M[+d.slice(5,7)-1]+' '+(+d.slice(8,10));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T={github:'Repo',substack:'Post',youtube:'Video'};
+const thumb=v=>`https://i.ytimg.com/vi/${v}/mqdefault.jpg`;
+const mk=m=>D.year+'-'+String(m+1).padStart(2,'0');
+const picks=D.picks.map(by), lit=picks.slice(0,6), litS=new Set(lit.map(i=>i.id));
+const cnt=s=>D.items.filter(i=>i.src==s).length;
+const frac=d=>(new Date(d)-new Date(D.year+'-01-01'))/864e5/365;
+const gm=D.monthly.github, gmx=Math.max(...Object.values(gm));
+const LANE={github:.86,substack:.70,youtube:.56};
+/* star shape: repo=diamond, post=circle, video=triangle */
+function shape(src,x,y,s,fill,extra=''){
+ if(src=='github')return `<rect x="${x-s*.75}" y="${y-s*.75}" width="${s*1.5}" height="${s*1.5}" transform="rotate(45 ${x} ${y})" fill="${fill}" ${extra}/>`;
+ if(src=='substack')return `<circle cx="${x}" cy="${y}" r="${s*.9}" fill="${fill}" ${extra}/>`;
+ return `<polygon points="${x},${y-s*1.1} ${x+s},${y+s*.75} ${x-s},${y+s*.75}" fill="${fill}" ${extra}/>`}
+const icon=(src,c='#E9EDFF',s=6)=>`<svg class="shp" width="${s*2.6}" height="${s*2.6}" viewBox="0 0 ${s*2.6} ${s*2.6}">${shape(src,s*1.3,s*1.3,s,c)}</svg>`;
+
+/* sky svg builder: opts.timed adds data-from attributes for the finale */
+function sky(size,opts={}){
+ const c=size/2,R=size/2*.92,P=(f,r)=>{const a=-Math.PI/2+f*2*Math.PI;return [c+Math.cos(a)*R*r,c+Math.sin(a)*R*r]};
+ const tf=(a,b)=>opts.timed?`data-from="${a}" data-to="${b}"`:'';
+ let s=`<svg viewBox="0 0 ${size} ${size}" width="${opts.w||size}" role="img" aria-label="Sky map of ${D.items.length} public items in ${D.year}">`;
+ s+=`<defs><radialGradient id="gl${size}"><stop offset="0" stop-color="#F6C453" stop-opacity=".9"/><stop offset="1" stop-color="#F6C453" stop-opacity="0"/></radialGradient></defs>`;
+ [.56,.70,.86].forEach(r=>s+=`<circle cx="${c}" cy="${c}" r="${R*r}" fill="none" stroke="#2A3566" stroke-width="1" ${tf(0,99)}/>`);
+ // quiet arc Feb–Jul
+ const qa=P(1/12,1.0),qb=P(7/12,1.0);
+ s+=`<path d="M${qa[0]},${qa[1]} A${R},${R} 0 0 1 ${qb[0]},${qb[1]}" fill="none" stroke="#7D88B8" stroke-dasharray="3 6" stroke-width="1.5" ${tf(2.5,99)}/>`;
+ const lq=P(4/12,1.07); s+=`<text x="${lq[0]}" y="${lq[1]}" text-anchor="middle" fill="#7D88B8" font-size="${size*.022}" font-style="italic" ${tf(2.5,99)}>Feb–Jul · quiet in public data</text>`;
+ M.forEach((m,i)=>{const p=P((i+.5)/12,1.0),t=P(i/12,.48),t2=P(i/12,.94);
+  if(!(i>=1&&i<=6)) s+=`<text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" fill="#7D88B8" font-size="${size*.024}" font-weight="600" ${tf(0,99)}>${m}</text>`;
+  s+=`<line x1="${t[0]}" y1="${t[1]}" x2="${t2[0]}" y2="${t2[1]}" stroke="#1C2650" ${tf(0,99)}/>`;
+  const g=gm[mk(i)]; if(g){const a=P((i+.5)/12,.48),b=P((i+.5)/12,.48+g/gmx*.45);
+   s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#7FE3F0" stroke-opacity=".22" stroke-width="${size*.034}" stroke-linecap="round" ${tf(2.2+i*.18,99)}/>`}});
+ const cp=P(0,0); s+=`<text x="${c}" y="${c-4}" text-anchor="middle" fill="#7D88B8" font-size="${size*.026}" ${tf(0,99)}>${D.commits} commits</text><text x="${c}" y="${c+size*.03}" text-anchor="middle" fill="#7D88B8" font-size="${size*.02}" ${tf(0,99)}>glow = GitHub commits / month</text>`;
+ if(opts.timed){s+=`<line id="hand" x1="${c}" y1="${c}" x2="${c}" y2="${c-R}" stroke="#F6C453" stroke-opacity=".7" stroke-width="2" data-from="2" data-to="4.6"/>`}
+ // jitter overlapping same-day items
+ const seen={};
+ D.items.forEach((it,i)=>{const key=it.src+it.d.slice(0,7);seen[key]=(seen[key]||0)+1;const j=((seen[key]%3)-1)*.035;
+  const [x,y]=P(frac(it.d),LANE[it.src]+j);it._xy=[x,y];
+  const isLit=opts.lit&&opts.lit.has(it.id),z=size*.0105;
+  if(!isLit) s+=`<g class="${opts.twinkle&&i%5==0?'tw':''}" ${tf(i*.02,99)}>${shape(it.src,x,y,z,'#C9D0F5','fill-opacity=".75"')}</g>`});
+ const L=opts.lit?[...opts.lit].map(by).sort((a,b)=>a.d<b.d?-1:1):[];
+ L.forEach((p,k)=>{if(k){const a=L[k-1]._xy,b=p._xy,l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const w=opts.timed?`data-from="${4.5+k*.95-.5}" data-to="99"`:'';
+  s+=`<line class="seg" style="--l:${l}" stroke-dasharray="${l}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#F6C453" stroke-width="${size*.004}" stroke-opacity=".85" ${w}/>`}});
+ L.forEach((p,k)=>{const [x,y]=p._xy,z=size*.017,w=opts.timed?`data-from="${4.5+k*.95}" data-to="99"`:'';
+  s+=`<g class="bloom" ${w}><circle cx="${x}" cy="${y}" r="${z*3}" fill="url(#gl${size})" opacity=".55"/>${shape(p.src,x,y,z,'#F6C453')}</g>`;
+  if(opts.num)s+=`<text x="${x+z*1.6}" y="${y-z*1.2}" fill="#F6C453" font-size="${size*.024}" font-weight="700" ${w}>${(opts.order||L).indexOf(p)+1}</text>`});
+ if(opts.focus){const f=by(opts.focus),[x,y]=f._xy;s+=`<circle cx="${x}" cy="${y}" r="${size*.034}" fill="none" stroke="#E9EDFF" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${size*.045}" fill="none" stroke="#E9EDFF" stroke-opacity=".35" stroke-width="1"/>`}
+ return s+'</svg>'}
+
+/* desktop */
+const focus=by('youtube:K-CVyUl0Pvk');
+document.getElementById('desk').innerHTML=`
+<header><div><small>SHIPPED IT · @PROPHEN</small><br><b class="serif">Nikema’s <i>2026 sky</i></b></div>
+ <div class="seg2"><span class="on">Sky</span><span>List</span></div><button class="trace">✦ Trace the year</button></header>
+<div class="dbody">
+ <section class="detail"><span class="k">Focused · Oct 31 · Video</span><h3 class="serif">${esc(focus.t)}</h3><img src="${thumb(focus.yt)}" alt="">
+  <p>Plays on youtube-nocookie.com after you press play.</p>
+  <button class="light on">✦ Lit: star 6 of your 9</button>
+  <span class="fine">Press <b>Enter</b> to unlight. Nearby: Haunted Terminal repo (Oct 31, last commit).</span>
+  <div class="legend"><span>${icon('github')} Repos · ${cnt('github')} (dated by latest commit)</span><span>${icon('substack')} Posts · ${cnt('substack')}</span><span>${icon('youtube')} Videos · ${cnt('youtube')}</span><span>${icon('github','#F6C453')} Lit = your picks</span></div>
+ </section>
+ <div class="skywrap">${sky(700,{lit:litS,focus:focus.id,w:690,twinkle:true})}</div>
+ <aside class="side"><h4 class="serif">Your constellation</h4>
+  <div class="stars9">${Array.from({length:9},(_,k)=>`<i class="${k<6?'f':''}">${k<6?'✦':'✧'}</i>`).join('')}</div>
+  <span class="cnt">6 lit · 3 left to light</span>
+  <div class="mix"><span>${icon('github','#F6C453')} ${lit.filter(i=>i.src=='github').length}</span><span>${icon('substack','#F6C453')} ${lit.filter(i=>i.src=='substack').length}</span><span>${icon('youtube','#F6C453')} ${lit.filter(i=>i.src=='youtube').length}</span></div>
+  <div class="disc"><span>See the 6 lit stars</span><span>▾</span></div>
+  <div class="box"><b>Suggested stars</b> are outlined on the sky: nine spread across your active months. Not a ranking.<div class="btnrow" style="margin-top:10px"><button class="k">Light 3 more</button><button>Clear</button></div></div>
+  <div class="kbd"><kbd>←</kbd><kbd>→</kbd> step through time<br><kbd>↑</kbd><kbd>↓</kbd> switch lane (repo · post · video)<br><kbd>Enter</kbd> light / unlight · <kbd>L</kbd> list view</div>
+ </aside>
+</div>`;
+
+/* mobile lanes */
+function laneRows(litSet,pick){let h='';
+ M.forEach((m,i)=>{if(i==1)h+=`<div class="mrow q">Feb – Jul · quiet in public data</div>`;if(i>=1&&i<=6)return;
+  const its=D.items.filter(x=>x.d.startsWith(mk(i)));const g=gm[mk(i)]||0;
+  const ln=src=>its.filter(x=>x.src==src).sort((a,b)=>a.d<b.d?-1:1).map(x=>{const L=litSet.has(x.id),F=pick&&x.id==pick;
+   return `<svg width="16" height="16" viewBox="0 0 16 16">${F?'<circle cx="8" cy="8" r="7.3" fill="none" stroke="#fff" stroke-width="1.3"/>':''}${shape(src,8,8,L?4.6:3.6,L?'#F6C453':'#C9D0F5')}</svg>`}).join('');
+  h+=`<div class="mrow"><div class="cb" style="width:${g/gmx*95}%"></div><span class="m">${m}</span><div class="lane">${ln('github')}</div><div class="lane">${ln('substack')}</div><div class="lane">${ln('youtube')}</div></div>`});
+ return h}
+document.getElementById('ph1').innerHTML=`<div class="ph-top"><span>9:41</span><span>● ● ●</span></div>
+<div class="ph-hd"><b class="serif">2026 <i>sky</i></b><div class="seg2"><span class="on">Sky</span><span>List</span></div></div>
+<div class="lanes"><span></span><span>${icon('github')} repos</span><span>${icon('substack')} posts</span><span>${icon('youtube')} videos</span></div>
+${laneRows(litS,'youtube:aciY87FQbxQ')}
+<div class="pcard"><img src="${thumb('aciY87FQbxQ')}" alt=""><div><span class="k">Nov 28 · Video · suggested</span><b>My Year of More Shipped Work | Five Apps Built While Unemployed</b><button class="light">✧ Light this star</button></div></div>
+<div class="cbar"><div class="stars9">${Array.from({length:9},(_,k)=>`<i class="${k<6?'f':''}">${k<6?'✦':'✧'}</i>`).join('')}</div><b>6/9</b><button class="trace">Trace ▶</button></div>`;
+const all9=new Set(D.picks);
+document.getElementById('ph2').innerHTML=`<div class="ph-top"><span>9:41</span><span>✕</span></div>
+<div style="padding:4px 18px"><span style="font-size:11px;letter-spacing:.14em;color:var(--dim)">TRACE · 07 / 09</span></div>
+<div style="display:grid;place-items:center;margin-top:6px">${sky(360,{lit:all9,w:360,num:true})}</div>
+<div style="padding:16px 22px"><span style="font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:600">NOV 22 · REPO · LAST COMMIT</span>
+<h4 style="font-size:28px;margin:6px 0 6px">dot-md</h4><p style="margin:0;color:#C3C9E8;font-size:15px;line-height:1.4">${esc(by('github:prophen/dot-md').desc)}</p></div>
+<div class="ctrl" style="position:absolute;left:0;right:0;bottom:0;padding:14px 16px;font-size:13px"><button>❚❚</button><div class="chap"><button>Sky</button><button>Sweep</button><button class="cur">Trace</button><button>Name</button></div><button>⟲</button></div>`;
+
+const s9=n=>`<div class="stars9">${Array.from({length:9},(_,k)=>`<i class="${k<n?'f':''}">${k<n?'✦':'✧'}</i>`).join('')}</div>`;
+document.getElementById('states').innerHTML=`
+<div class="st"><span class="k">Dark sky</span>${s9(0)}Nine <b>suggested</b> stars are outlined, spread across active months and labelled “not a ranking”. <b>Light all 9</b> or light them one by one.</div>
+<div class="st"><span class="k">Lighting</span>${s9(6)}A newly lit star blooms and the gold line reconnects in date order. The count stays in a fixed spot on desktop and in the bottom bar on mobile.</div>
+<div class="st"><span class="k">Nine lit</span>${s9(9)}<div class="toast">All nine stars are lit. Unlight one to light “Bill Buster”.</div>Unlit stars keep focus and details; nothing is swapped silently.</div>
+<div class="st"><span class="k">Shared link</span>${s9(9)}Titled <b>“Nikema’s constellation.”</b> Visitors can trace it and open items. <b>“Draw your own”</b> starts a fresh sky in their own link.</div>`;
+
+/* finale */
+const st=document.getElementById('stage'),DUR=16;
+let h=`<div class="ttl" data-from="0" data-to="4.4"><b class="serif">Nikema’s<br><i>2026 sky</i></b><span>${D.items.length} public items · ${D.commits} commits<br>repos ◆ · posts ● · videos ▲</span></div>`;
+h+=sky(560,{lit:all9,timed:true,twinkle:true,num:true});
+picks.forEach((p,k)=>{const a=4.5+k*.95;h+=`<div class="cap" data-from="${a}" data-to="${a+.95}"><span class="k">${String(k+1).padStart(2,'0')} / 09 · ${T[p.src]} · ${fd(p.d)}</span><h4>${esc(p.t)}</h4>${p.desc?`<p>${esc(p.desc)}</p>`:''}${p.yt?`<img src="${thumb(p.yt)}" alt="">`:''}${p.src=='github'?'<span class="fine">date = latest commit observed</span>':''}</div>`});
+h+=`<div class="ttl" data-from="13.2" data-to="16"><b class="serif" style="font-size:46px"><i>Nikema · 2026</i></b><span>Nine stars, picked by Nikema.<br>Public GitHub, Substack and YouTube data only.<br>Coverage complete for ${D.year}.</span></div>`;
+st.innerHTML=h;
+const chaps=[['Sky',0],['Sweep',2],['Trace',4.5],['Name',13.2]];
+document.getElementById('ctrl').innerHTML=`<button id="pp">❚❚ Pause</button><div class="chap">${chaps.map(c=>`<button data-seek="${c[1]}">${c[0]}</button>`).join('')}</div><button data-seek="0">⟲ Replay</button>`;
+(function(){const els=[...st.querySelectorAll('[data-from]')],cb=[...document.querySelectorAll('#ctrl .chap button')],hand=st.querySelector('#hand');
+ const box=st.querySelector('svg').viewBox.baseVal,cx=box.width/2;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let t=reduce?13.5:(+st.dataset.start||0),paused=reduce,last=performance.now();
+ const pp=document.getElementById('pp');pp.textContent=paused?'▶ Play':'❚❚ Pause';
+ function apply(){els.forEach(e=>e.classList.toggle('on',t>=+e.dataset.from&&t<+e.dataset.to));
+  cb.forEach((b,i)=>b.classList.toggle('cur',t>=chaps[i][1]&&(i==chaps.length-1||t<chaps[i+1][1])));
+  hand.setAttribute('transform',`rotate(${Math.max(0,Math.min(1,(t-2)/2.4))*360} ${cx} ${cx})`)}
+ function tick(n){if(!paused){t=(t+(n-last)/1000)%DUR}last=n;apply();requestAnimationFrame(tick)}
+ pp.onclick=()=>{paused=!paused;pp.textContent=paused?'▶ Play':'❚❚ Pause'};
+ document.querySelectorAll('#ctrl [data-seek]').forEach(b=>b.onclick=()=>{t=+b.dataset.seek;apply()});
+ requestAnimationFrame(tick)})();
+</script>
+</body></html>

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direction A · Logbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- board chrome (uses host theme) ---------- */
+.board{font-family:var(--font-sans,system-ui);color:var(--foreground)}
+.board h1{font-size:20px;margin:0 0 4px}
+.board .thesis{color:var(--muted-foreground);font-size:13.5px;line-height:1.45;margin:0 0 10px;max-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font:500 11px/1 var(--font-mono,monospace);border:1px solid var(--border);border-radius:999px;padding:5px 8px;color:var(--muted-foreground)}
+.lbl{font:600 10.5px/1 var(--font-mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground);margin:18px 0 8px}
+.mock{border-radius:var(--radius,10px);overflow:hidden;box-shadow:0 0 0 1px var(--border)}
+.row{display:flex;gap:16px;align-items:flex-start}
+.note{font-size:12.5px;line-height:1.5;color:var(--muted-foreground)}
+.note b{color:var(--foreground);font-weight:600}
+
+/* ---------- direction A tokens ---------- */
+.A{--paper:#F4EFE4;--paper2:#EBE4D4;--ink:#1C1B18;--mute:#6E675A;--rule:#D8CFBC;--red:#C8321F;--hl:#FBE7A1;
+  background:var(--paper);color:var(--ink);font-family:'Newsreader',Georgia,serif}
+.A .mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.A button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.A .tag{font:600 9.5px/1 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--ink);padding:3px 5px 2px;border-radius:2px;display:inline-block}
+.A .tag.post{border-style:dashed}.A .tag.video{background:var(--ink);color:var(--paper)}
+
+/* desktop */
+.desk{width:1280px;height:800px;zoom:.55;display:grid;grid-template-rows:68px 1fr}
+.desk header{display:flex;align-items:center;gap:28px;padding:0 28px;border-bottom:1.5px solid var(--ink)}
+.desk .brand{display:flex;flex-direction:column;gap:2px}
+.desk .brand small{font:600 11px 'IBM Plex Mono';letter-spacing:.12em}
+.desk .brand b{font-size:24px;font-weight:500;letter-spacing:-.01em}
+.steps{display:flex;gap:6px;margin-left:auto;font:500 12.5px 'IBM Plex Mono'}
+.steps span{padding:7px 11px;border-radius:999px;color:var(--mute)}
+.steps span.cur{background:var(--ink);color:var(--paper)}
+.play{background:var(--red)!important;color:#fff!important;font:600 13px 'IBM Plex Mono'!important;padding:11px 16px;border-radius:999px}
+.body{display:grid;grid-template-columns:190px 1fr 330px;min-height:0}
+.rail{border-right:1px solid var(--rule);padding:20px 16px;font:500 12px 'IBM Plex Mono';display:flex;flex-direction:column;gap:3px}
+.rail .m{display:grid;grid-template-columns:34px 1fr 30px;align-items:center;gap:6px;padding:6px 6px;border-radius:4px;color:var(--mute)}
+.rail .m i{height:6px;background:var(--ink);border-radius:1px;display:block}
+.rail .m.cur{background:var(--paper2);color:var(--ink);box-shadow:inset 3px 0 var(--red)}
+.rail .quiet{margin:4px 0;padding:10px 6px;border-radius:4px;color:var(--mute);font-size:11px;line-height:1.4;
+  background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(0,0,0,.06) 6px 7px)}
+.log{padding:18px 34px;overflow:hidden}
+.filters{display:flex;gap:8px;align-items:center;font:500 12.5px 'IBM Plex Mono'}
+.filters span{border:1px solid var(--rule);padding:7px 11px;border-radius:999px}
+.filters span.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.filters .search{margin-left:auto;width:260px;border-color:var(--ink);color:var(--mute)}
+.month{display:flex;align-items:baseline;gap:16px;margin:22px 0 6px;border-bottom:1.5px solid var(--ink);padding-bottom:8px}
+.month h3{font-size:44px;font-weight:500;margin:0;letter-spacing:-.02em}
+.month .mono{font-size:12.5px;color:var(--mute)}
+.entry{display:grid;grid-template-columns:64px 1fr auto;gap:16px;padding:13px 0;border-bottom:1px solid var(--rule);align-items:start}
+.entry .when{font:500 12px 'IBM Plex Mono';color:var(--mute);padding-top:5px}
+.entry h4{font-size:21px;font-weight:500;margin:4px 0 2px;letter-spacing:-.005em;line-height:1.2}
+.entry p{margin:0;font-size:14.5px;color:#4b463d;line-height:1.35}
+.entry .meta{font:400 11px 'IBM Plex Mono';color:var(--mute);margin-top:4px}
+.entry .side{display:flex;gap:12px;align-items:center}
+.entry img{width:112px;height:63px;object-fit:cover;border-radius:3px;display:block}
+.pin{font:600 11.5px 'IBM Plex Mono'!important;border:1.5px solid var(--ink)!important;padding:7px 10px!important;border-radius:999px;white-space:nowrap}
+.pin.on{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
+.entry.on h4{background:linear-gradient(transparent 62%,var(--hl) 62%);display:inline}
+.manifest{border-left:1px solid var(--rule);padding:20px 22px;background:var(--paper2);display:flex;flex-direction:column;gap:12px}
+.manifest h5{margin:0;font-size:26px;font-weight:500;display:flex;justify-content:space-between;align-items:baseline}
+.manifest h5 .mono{font-size:12px;color:var(--mute)}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.slot{aspect-ratio:1/1.05;border:1.5px dashed #b5ab96;border-radius:4px;padding:7px;display:flex;flex-direction:column;justify-content:space-between;font:500 10px 'IBM Plex Mono';color:var(--mute);position:relative}
+.slot.f{border:1.5px solid var(--ink);background:var(--paper);color:var(--ink)}
+.slot .n{font-size:10px}
+.slot .tt{font:500 13px/1.15 'Newsreader';display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.slot.e{align-items:center;justify-content:center;font-size:18px}
+.mix{display:flex;height:8px;border-radius:2px;overflow:hidden;gap:2px}
+.mix i{background:var(--ink)}.mix i.p{background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 5px)}.mix i.v{background:var(--red)}.mix i.x{background:transparent;border:1px dashed #b5ab96}
+.suggest{border:1.5px solid var(--ink);border-radius:6px;padding:11px 12px;background:var(--paper);font-size:14px;line-height:1.35}
+.suggest .mono{font-size:11px;color:var(--mute);display:block;margin-top:4px}
+.btns{display:flex;gap:8px}
+.btns button{font:600 12px 'IBM Plex Mono';border:1.5px solid var(--ink);padding:8px 10px;border-radius:999px}
+.btns button.k{background:var(--ink);color:var(--paper)}
+.cov{margin-top:auto;font:400 10.5px/1.45 'IBM Plex Mono';color:var(--mute);border-top:1px solid var(--rule);padding-top:10px}
+
+/* phones */
+.phone{width:390px;height:800px;zoom:.62;border-radius:34px;overflow:hidden;position:relative;box-shadow:0 0 0 8px #111,0 0 0 9px #444}
+.ph-top{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font:600 13px 'IBM Plex Mono'}
+.ph-hd{padding:4px 18px 10px}
+.ph-hd small{font:600 10.5px 'IBM Plex Mono';letter-spacing:.12em}
+.ph-hd b{display:block;font-size:30px;font-weight:500;letter-spacing:-.02em}
+.ph-filters{display:flex;gap:6px;padding:0 18px 10px;font:500 11.5px 'IBM Plex Mono';white-space:nowrap;overflow:hidden}
+.ph-filters span{border:1px solid var(--rule);padding:6px 9px;border-radius:999px}
+.ph-filters span.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ph-month{position:sticky;top:0;background:var(--paper);padding:8px 18px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline}
+.ph-month b{font-size:22px;font-weight:500}.ph-month span{font:500 10.5px 'IBM Plex Mono';color:var(--mute)}
+.ph-e{display:grid;grid-template-columns:1fr 44px;gap:10px;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.ph-e .w{font:500 10.5px 'IBM Plex Mono';color:var(--mute);display:flex;gap:6px;align-items:center}
+.ph-e h4{font-size:17.5px;font-weight:500;margin:4px 0 0;line-height:1.2}
+.ph-e .pb{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 15px 'IBM Plex Mono'}
+.ph-e .pb.on{background:var(--red);border-color:var(--red);color:#fff;font-size:13px}
+.ph-bar{position:absolute;left:10px;right:10px;bottom:18px;background:var(--ink);color:var(--paper);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.ph-bar .dots{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;flex:1}
+.ph-bar .dots i{height:18px;border-radius:2px;border:1px solid #888}
+.ph-bar .dots i.f{background:var(--paper);border-color:var(--paper)}.ph-bar .dots i.f.v{background:var(--red);border-color:var(--red)}
+.ph-bar b{font:600 12px 'IBM Plex Mono';white-space:nowrap}
+.ph-bar .go{background:var(--red);border-radius:999px;padding:8px 11px;font:600 12px 'IBM Plex Mono'}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:250px;background:var(--paper);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.25);padding:10px 18px}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--rule);margin:0 auto 10px}
+.sheet h5{margin:0;font-size:24px;font-weight:500;display:flex;justify-content:space-between;align-items:baseline}
+.sheet h5 span{font:500 11px 'IBM Plex Mono';color:var(--mute)}
+.sl{display:grid;grid-template-columns:22px 1fr 50px 30px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.sl .n{font:600 11px 'IBM Plex Mono';color:var(--mute)}
+.sl .x{font:600 13px 'IBM Plex Mono';width:28px;height:28px;border:1px solid var(--rule);border-radius:50%;display:grid;place-items:center}
+.sl.e{color:var(--mute);font-style:italic}
+.dim{position:absolute;inset:0;background:rgba(28,27,24,.35)}
+
+/* states */
+.states{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.st{padding:12px;font-size:13px;line-height:1.35}
+.st .k{font:600 9.5px 'IBM Plex Mono';letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:block;margin-bottom:8px}
+.st .g{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;margin:6px 0 8px}
+.st .g i{height:14px;border:1px dashed #b5ab96;border-radius:1px}.st .g i.f{background:var(--ink);border:0}.st .g i.v{background:var(--red)}
+.st .toast{background:var(--ink);color:var(--paper);border-radius:6px;padding:8px;font:500 11px/1.4 'IBM Plex Mono';margin-top:4px}
+.st .who{font:600 10.5px 'IBM Plex Mono';background:var(--hl);padding:4px 6px;border-radius:3px;display:inline-block;margin-bottom:6px}
+
+/* finale stage */
+.stage{position:relative;aspect-ratio:16/9;width:100%;background:var(--paper);overflow:hidden}
+.stage [data-from]{opacity:0;transition:none}
+.stage [data-from].on{opacity:1;transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.s-title{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.s-title b{font-size:64px;font-weight:500;letter-spacing:-.03em;display:block}
+.s-title span{font:500 12px 'IBM Plex Mono';color:var(--mute);letter-spacing:.12em}
+.axis{position:absolute;left:5%;right:5%;bottom:17%;height:1.5px;background:var(--rule)}
+.axis .draw{position:absolute;inset:0;background:var(--red);transform-origin:left;transform:scaleX(0)}
+.axis .draw.on{transform:scaleX(1);transition:transform 2.6s linear,opacity .1s}
+.mt{position:absolute;bottom:9%;font:500 10px 'IBM Plex Mono';color:var(--mute);transform:translateX(-50%)}
+.bar{position:absolute;bottom:17%;width:3.4%;background:var(--ink);transform-origin:bottom;transform:scaleY(0)}
+.bar.on{transform:scaleY(1)}
+.bar em{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font:500 9.5px 'IBM Plex Mono';font-style:normal;color:var(--mute);white-space:nowrap}
+.qband{position:absolute;bottom:17%;height:22%;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(0,0,0,.07) 6px 7px);font:500 9.5px 'IBM Plex Mono';color:var(--mute);display:grid;place-items:center;text-align:center}
+.pinm{position:absolute;bottom:17%;width:2px;height:12%;background:var(--red);transform:scaleY(0);transform-origin:bottom}
+.pinm.on{transform:scaleY(1)}
+.pinm i{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:var(--red);color:#fff;font:600 9px/16px 'IBM Plex Mono';text-align:center;font-style:normal}
+.spot{position:absolute;left:6%;top:9%;width:52%;background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;padding:12px 14px;box-shadow:6px 6px 0 var(--ink);transform:translateY(10px)}
+.spot.on{transform:none}
+.spot .mono{font-size:10.5px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.spot h4{font-size:22px;font-weight:500;margin:6px 0 3px;line-height:1.15}
+.spot p{margin:0;font-size:13px;color:#4b463d;line-height:1.3}
+.spot img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:2px;margin-top:8px;max-height:110px}
+.wall{position:absolute;inset:0;background:var(--paper);padding:4% 5%;display:grid;grid-template-columns:1fr 1.7fr;gap:4%;align-items:center}
+.wall b{font-size:38px;font-weight:500;line-height:1;letter-spacing:-.02em}
+.wall .mono{font-size:10.5px;color:var(--mute);display:block;margin-top:10px;line-height:1.5}
+.wall .g9{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.wall .g9 div{border:1.5px solid var(--ink);border-radius:3px;padding:6px;font-size:12px;line-height:1.15;height:62px;overflow:hidden;background:var(--paper)}
+.wall .g9 div small{display:block;font:500 9px 'IBM Plex Mono';color:var(--mute);margin-bottom:3px}
+.wall .g9 div.v{background:var(--ink);color:var(--paper)}.wall .g9 div.v small{color:#bbb}
+.ctrl{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1.5px solid var(--ink);font:600 11px 'IBM Plex Mono';background:var(--paper)}
+.ctrl button{border:1.5px solid var(--ink)!important;border-radius:999px;padding:5px 9px!important}
+.ctrl .chap{display:flex;gap:4px;flex:1}
+.ctrl .chap button{flex:1;border-width:0!important;background:var(--paper2)!important;border-radius:2px;padding:5px 2px!important;font-size:10px;position:relative;overflow:hidden;color:var(--mute)}
+.ctrl .chap button.cur{background:var(--ink)!important;color:var(--paper)}
+.beats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.beats div{font-size:12px;line-height:1.4;color:var(--muted-foreground);border-top:2px solid var(--border);padding-top:6px}
+.beats b{display:block;color:var(--foreground);font:600 11px var(--font-mono,monospace)}
+@media (prefers-reduced-motion:reduce){.stage [data-from].on,.axis .draw.on{transition:none}}
+</style></head>
+<body>
+<div class="board">
+  <h1>A · Logbook</h1>
+  <p class="thesis">One continuous, dated log of everything public in 2026. You read it like a notebook and <b>pin</b> things into a fixed nine-slot manifest that never moves. The finale draws the year as a single red line and pins each pick where it happened.</p>
+  <div class="chips"><span>Single-scroll log + docked manifest</span><span>Newsreader / Plex Mono</span><span>Line-draw, drop-pin</span><span>Field notebook</span></div>
+
+  <div class="lbl">Desktop · reading the log and pinning picks (1280 wide, scaled)</div>
+  <div class="mock A"><div class="desk" id="desk"></div></div>
+
+  <div class="lbl">Mobile · log with manifest bar → expanded manifest</div>
+  <div class="row">
+    <div class="A phone" id="ph1"></div>
+    <div class="A phone" id="ph2"></div>
+  </div>
+
+  <div class="lbl">Favorites: how the nine-slot manifest behaves</div>
+  <div class="states A mock" id="states"></div>
+
+  <div class="lbl">Finale · “Long exposure” (live; a 16 s cut of the ~35 s piece)</div>
+  <div class="mock A"><div class="stage" id="stage"></div><div class="ctrl" id="ctrl"></div></div>
+  <div class="beats">
+    <div><b>0–2 s · Title</b>“2026, logged.” and the sources it draws on.</div>
+    <div><b>2–5 s · The year</b>Red line runs Jan→Dec; monthly commit bars rise. Feb–Jul shown as “quiet in public data,” not zero.</div>
+    <div><b>5–13 s · Nine pins</b>Each pick lifts as a card at its date, then leaves a numbered pin.</div>
+    <div><b>13–16 s · Manifest</b>Static 3×3 summary card: replay, share link, open any item.</div>
+  </div>
+  <p class="note" style="margin-top:6px"><b>Why it works:</b> the date is the organising idea everywhere, so selection, the journey and coverage share one axis. <b>Risk:</b> quieter and more literary. It reads best when someone has prose-like titles, and it doesn’t show off video thumbnails much.</p>
+</div>
+
+<script>window.D={"year": 2026, "items": [{"id": "github:prophen/voice-memo", "src": "github", "t": "voice-memo", "d": "2026-12-09", "u": "https://github.com/prophen/voice-memo", "lang": "HTML"}, {"id": "github:prophen/case-studies", "src": "github", "t": "case-studies", "d": "2026-12-09", "u": "https://github.com/prophen/case-studies", "desc": "Source for work.nikema.dev — field notes and case studies on building in public.", "lang": "MDX"}, {"id": "github:prophen/hire-nikema", "src": "github", "t": "hire-nikema", "d": "2026-12-09", "u": "https://github.com/prophen/hire-nikema", "lang": "TypeScript"}, {"id": "github:prophen/side-quest-studio", "src": "github", "t": "side-quest-studio", "d": "2026-12-03", "u": "https://github.com/prophen/side-quest-studio", "desc": "A cozy pixel-art studio where creative work becomes part of your world.", "lang": "JavaScript"}, {"id": "github:prophen/dot-md", "src": "github", "t": "dot-md", "d": "2026-11-22", "u": "https://github.com/prophen/dot-md", "desc": "Discoverable professional profiles for people and AI agents.", "lang": "TypeScript"}, {"id": "github:prophen/pastebot-remix", "src": "github", "t": "pastebot-remix", "d": "2026-11-18", "u": "https://github.com/prophen/pastebot-remix", "lang": "Swift"}, {"id": "github:prophen/haunted-terminal", "src": "github", "t": "haunted-terminal", "d": "2026-10-31", "u": "https://github.com/prophen/haunted-terminal", "lang": "JavaScript"}, {"id": "github:prophen/mega-s01e04-before-i-looked", "src": "github", "t": "mega-s01e04-before-i-looked", "d": "2026-10-30", "u": "https://github.com/prophen/mega-s01e04-before-i-looked", "lang": "TypeScript"}, {"id": "github:prophen/mega-s01e03-what-it-shows", "src": "github", "t": "mega-s01e03-what-it-shows", "d": "2026-10-29", "u": "https://github.com/prophen/mega-s01e03-what-it-shows", "desc": "MEGA S01E03: date-report triage, issue evidence, and signed support KB", "lang": "HTML"}, {"id": "github:prophen/talk-to-the-book", "src": "github", "t": "talk-to-the-book", "d": "2026-10-26", "u": "https://github.com/prophen/talk-to-the-book", "lang": "TypeScript"}, {"id": "github:prophen/one-project-many-stories", "src": "github", "t": "one-project-many-stories", "d": "2026-10-19", "u": "https://github.com/prophen/one-project-many-stories", "desc": "A local, source-preserving editorial workspace for turning one project into three audience-specific ", "lang": "TypeScript"}, {"id": "github:prophen/touch-grass-coach", "src": "github", "t": "touch-grass-coach", "d": "2026-10-11", "u": "https://github.com/prophen/touch-grass-coach", "desc": "Log your screen time. Get roasted by an open-weight model. Go outside. Hacktoberfest Week 1 build.", "lang": "TypeScript"}, {"id": "github:prophen/clean-sweep", "src": "github", "t": "clean-sweep", "d": "2026-10-08", "u": "https://github.com/prophen/clean-sweep", "lang": "TypeScript"}, {"id": "github:prophen/ship-it", "src": "github", "t": "ship-it", "d": "2026-10-07", "u": "https://github.com/prophen/ship-it", "desc": "Ship It: a full-loop publisher agent for California Black Stories. Researches, verifies, drafts, que", "lang": "JavaScript"}, {"id": "github:prophen/fact-card-workflow", "src": "github", "t": "fact-card-workflow", "d": "2026-10-04", "u": "https://github.com/prophen/fact-card-workflow", "lang": "TypeScript"}, {"id": "github:prophen/california-black-stories", "src": "github", "t": "california-black-stories", "d": "2026-09-29", "u": "https://github.com/prophen/california-black-stories", "desc": "A Q&A agent that answers questions about Black history in California, grounded in a 150-story Sanity", "lang": "TypeScript"}, {"id": "github:prophen/bill-buster", "src": "github", "t": "bill-buster", "d": "2026-09-27", "u": "https://github.com/prophen/bill-buster", "desc": "Bill Buster: forward a bill, get competitor pricing research, approve an AI-drafted negotiation emai", "lang": "TypeScript"}, {"id": "github:prophen/alibi", "src": "github", "t": "alibi", "d": "2026-09-20", "u": "https://github.com/prophen/alibi", "desc": "Alibi: a sandbox-based audit harness that runs agent-written code in a throwaway Solari sandbox and ", "lang": "TypeScript"}, {"id": "github:prophen/nightly-micro-builds", "src": "github", "t": "nightly-micro-builds", "d": "2026-09-19", "u": "https://github.com/prophen/nightly-micro-builds", "lang": "Python"}, {"id": "github:prophen/grounded-research-agent", "src": "github", "t": "grounded-research-agent", "d": "2026-09-15", "u": "https://github.com/prophen/grounded-research-agent", "desc": "A grounded research agent built on SerpApi: plans searches, synthesizes cited answers.", "lang": "Python"}, {"id": "github:prophen/motion-brief", "src": "github", "t": "motion-brief", "d": "2026-09-14", "u": "https://github.com/prophen/motion-brief", "desc": "AI-assisted creative studio that turns a rough campaign prompt into an editable brief, visual, narra", "lang": "TypeScript"}, {"id": "github:prophen/prophen", "src": "github", "t": "prophen", "d": "2026-09-13", "u": "https://github.com/prophen/prophen"}, {"id": "github:prophen/social-content-agent", "src": "github", "t": "social-content-agent", "d": "2026-09-09", "u": "https://github.com/prophen/social-content-agent", "desc": "Human-in-the-loop AI workflow for generating, reviewing, approving, and scheduling LinkedIn content ", "lang": "TypeScript"}, {"id": "github:prophen/launchpad", "src": "github", "t": "launchpad", "d": "2026-09-07", "u": "https://github.com/prophen/launchpad", "desc": "Launchpad is a real-time client portal for website launches, bringing onboarding, asset collection, ", "lang": "TypeScript"}, {"id": "github:prophen/social-agent-day-1", "src": "github", "t": "social-agent-day-1", "d": "2026-08-16", "u": "https://github.com/prophen/social-agent-day-1", "lang": "TypeScript"}, {"id": "github:prophen/ai-travel-agent", "src": "github", "t": "ai-travel-agent", "d": "2026-01-30", "u": "https://github.com/prophen/ai-travel-agent", "desc": "AI Travel Agent", "lang": "CSS"}, {"id": "github:prophen/component-library", "src": "github", "t": "component-library", "d": "2026-01-28", "u": "https://github.com/prophen/component-library", "desc": "A collection of beautiful, reusable React components", "lang": "JavaScript"}, {"id": "github:prophen/quizzical", "src": "github", "t": "quizzical", "d": "2026-01-23", "u": "https://github.com/prophen/quizzical", "desc": "A quiz app built with React", "lang": "JavaScript"}, {"id": "github:prophen/react-business-card", "src": "github", "t": "react-business-card", "d": "2026-01-18", "u": "https://github.com/prophen/react-business-card", "desc": "React business card for Nikema Prophet", "lang": "JavaScript"}, {"id": "github:prophen/golddigger", "src": "github", "t": "golddigger", "d": "2026-01-14", "u": "https://github.com/prophen/golddigger", "desc": "Make mock gold buying transactions", "lang": "JavaScript"}, {"id": "github:prophen/movie-ai-app", "src": "github", "t": "movie-ai-app", "d": "2026-01-11", "u": "https://github.com/prophen/movie-ai-app", "desc": "Answer a few questions and get a movie recommendation", "lang": "JavaScript"}, {"id": "github:prophen/movie-watchlist", "src": "github", "t": "movie-watchlist", "d": "2026-01-10", "u": "https://github.com/prophen/movie-watchlist", "desc": "Movie search and watchlist", "lang": "JavaScript"}, {"id": "github:prophen/learning-journal-blog", "src": "github", "t": "learning-journal-blog", "d": "2026-01-08", "u": "https://github.com/prophen/learning-journal-blog", "desc": "A responsive website for a learning journal", "lang": "HTML"}, {"id": "github:prophen/color-scheme-generator", "src": "github", "t": "color-scheme-generator", "d": "2026-01-08", "u": "https://github.com/prophen/color-scheme-generator", "desc": "Pick a base color and submit to create different color schemes", "lang": "JavaScript"}, {"id": "github:prophen/restaurant-ordering-app", "src": "github", "t": "restaurant-ordering-app", "d": "2026-01-03", "u": "https://github.com/prophen/restaurant-ordering-app", "lang": "CSS"}, {"id": "substack:2ed37835d811", "src": "substack", "t": "November Update", "d": "2026-11-29", "u": "https://nikema.substack.com/p/november-update", "desc": "Spoiler: I’m still looking for my next role"}, {"id": "substack:5b1405a7b50d", "src": "substack", "t": "My ask was answered!", "d": "2026-10-25", "u": "https://nikema.substack.com/p/my-ask-was-answered"}, {"id": "substack:d6fc1ef09482", "src": "substack", "t": "October Updates + An Ask", "d": "2026-10-25", "u": "https://nikema.substack.com/p/october-updates-an-ask", "desc": "Here’s what I’ve been up to lately"}, {"id": "substack:2f7a6b54787f", "src": "substack", "t": "Update on my internship", "d": "2026-09-23", "u": "https://nikema.substack.com/p/update-on-my-internship", "desc": "I decided to pass"}, {"id": "substack:6be2ca188563", "src": "substack", "t": "Day one at DeepSpace", "d": "2026-09-22", "u": "https://nikema.substack.com/p/day-one-at-deepspace", "desc": "I can’t wait to start building"}, {"id": "substack:1e748c184977", "src": "substack", "t": "Just (re)start — again", "d": "2026-09-11", "u": "https://nikema.substack.com/p/just-restart-again", "desc": "The newsletter is changing because I have."}, {"id": "youtube:Rqa5wM2QVRs", "src": "youtube", "t": "Thoughtjar Demo | Turn Voice Memos into Something Useful", "d": "2026-12-08", "u": "https://www.youtube.com/watch?v=Rqa5wM2QVRs", "yt": "Rqa5wM2QVRs"}, {"id": "youtube:SKtK-VdL9cM", "src": "youtube", "t": "Talk to Your Voice Memos with Pip | Thoughtjar Demo", "d": "2026-12-08", "u": "https://www.youtube.com/watch?v=SKtK-VdL9cM", "yt": "SKtK-VdL9cM"}, {"id": "youtube:aciY87FQbxQ", "src": "youtube", "t": "My Year of More Shipped Work | Five Apps Built While Unemployed", "d": "2026-11-28", "u": "https://www.youtube.com/watch?v=aciY87FQbxQ", "yt": "aciY87FQbxQ"}, {"id": "youtube:4k2kMZN77UI", "src": "youtube", "t": "Clipboard Remix: Clipboard History for Mac (Click to Paste Text & Screenshots)", "d": "2026-11-18", "u": "https://www.youtube.com/watch?v=4k2kMZN77UI", "yt": "4k2kMZN77UI"}, {"id": "youtube:3cJb13e2ndU", "src": "youtube", "t": "One file for people and AI agents: a person.md at your own URL", "d": "2026-11-14", "u": "https://www.youtube.com/watch?v=3cJb13e2ndU", "yt": "3cJb13e2ndU"}, {"id": "youtube:K-CVyUl0Pvk", "src": "youtube", "t": "Haunted Terminal: an AI ghost story that writes and narrates itself (Gemma 4 + ElevenLabs)", "d": "2026-10-31", "u": "https://www.youtube.com/watch?v=K-CVyUl0Pvk", "yt": "K-CVyUl0Pvk"}, {"id": "youtube:SUf2oJdjbjY", "src": "youtube", "t": "Talk to the Book: Dictate a Memory, Hear Your First Draft (Gemma 4 + ElevenLabs)", "d": "2026-10-26", "u": "https://www.youtube.com/watch?v=SUf2oJdjbjY", "yt": "SUf2oJdjbjY"}, {"id": "youtube:qKRQhKB3e9s", "src": "youtube", "t": "One Project, Many Stories | AI Project Storytelling with Gemma", "d": "2026-10-19", "u": "https://www.youtube.com/watch?v=qKRQhKB3e9s", "yt": "qKRQhKB3e9s"}, {"id": "youtube:aPkAPw76DIw", "src": "youtube", "t": "Touch Grass Coach Demo 🌱 Turn Screen Time Into Outdoor Time", "d": "2026-10-11", "u": "https://www.youtube.com/watch?v=aPkAPw76DIw", "yt": "aPkAPw76DIw"}, {"id": "youtube:CklqOhinJwI", "src": "youtube", "t": "Clean Sweep: Turn Chores Into a Sport | Hackathon Demo", "d": "2026-10-08", "u": "https://www.youtube.com/watch?v=CklqOhinJwI", "yt": "CklqOhinJwI"}, {"id": "youtube:QsFOV1ztOFw", "src": "youtube", "t": "Clean Sweep: Turn Chores Into a Sport | Hackathon Demo", "d": "2026-10-08", "u": "https://www.youtube.com/watch?v=QsFOV1ztOFw", "yt": "QsFOV1ztOFw"}, {"id": "youtube:Sa18wrSdgQQ", "src": "youtube", "t": "A Human Approval Gate for AI-Generated History Fact Cards", "d": "2026-10-04", "u": "https://www.youtube.com/watch?v=Sa18wrSdgQQ", "yt": "Sa18wrSdgQQ"}, {"id": "youtube:hYWFyAtU46I", "src": "youtube", "t": "Ask California Black Stories: a Q&A agent that refuses to guess", "d": "2026-09-29", "u": "https://www.youtube.com/watch?v=hYWFyAtU46I", "yt": "hYWFyAtU46I"}, {"id": "youtube:NZQlbT3v-ag", "src": "youtube", "t": "Exa Gives You Evidence, Not Verdicts | AI Fact-Checking Demo", "d": "2026-09-27", "u": "https://www.youtube.com/watch?v=NZQlbT3v-ag", "yt": "NZQlbT3v-ag"}, {"id": "youtube:jZWoIH1JpZU", "src": "youtube", "t": "Bill Buster: Paste a Bill, Pay Less (Convex All Gas Hackathon)", "d": "2026-09-22", "u": "https://www.youtube.com/watch?v=jZWoIH1JpZU", "yt": "jZWoIH1JpZU"}, {"id": "youtube:EFeR-W4iiL4", "src": "youtube", "t": "MotionBrief Walkthrough", "d": "2026-09-14", "u": "https://www.youtube.com/watch?v=EFeR-W4iiL4", "yt": "EFeR-W4iiL4"}, {"id": "youtube:HWN_2BmjthY", "src": "youtube", "t": "Building a Human-in-the-Loop AI Content Workflow | Next.js, OpenAI & Supabase", "d": "2026-09-07", "u": "https://www.youtube.com/watch?v=HWN_2BmjthY", "yt": "HWN_2BmjthY"}], "monthly": {"github": {"2026-09": 374, "2026-01": 100, "2026-10": 206, "2026-12": 64, "2026-11": 164, "2026-08": 52}, "substack": {"2026-11": 1, "2026-10": 2, "2026-09": 3}, "youtube": {"2026-12": 2, "2026-11": 3, "2026-10": 7, "2026-09": 5}}, "coverage": {"github": {"count": 35, "scope": "owned public non-fork repositories with your default-branch commits in the requested period"}, "substack": {"count": 6, "scope": "publicly listed Substack posts in the requested period"}, "youtube": {"count": 17, "scope": "public videos in the channel uploads playlist in the requested period"}}, "commits": 960, "picks": ["github:prophen/component-library", "substack:1e748c184977", "youtube:EFeR-W4iiL4", "github:prophen/california-black-stories", "substack:d6fc1ef09482", "youtube:K-CVyUl0Pvk", "github:prophen/dot-md", "youtube:aciY87FQbxQ", "github:prophen/side-quest-studio"]};</script>
+<script>
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const by=id=>D.items.find(i=>i.id==id), fd=d=>M[+d.slice(5,7)-1]+' '+(+d.slice(8,10));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T={github:'Repo',substack:'Post',youtube:'Video'}, cls={github:'',substack:'post',youtube:'video'};
+const tag=i=>`<span class="tag ${cls[i.src]}">${T[i.src]}</span>`;
+const thumb=v=>`https://i.ytimg.com/vi/${v}/mqdefault.jpg`;
+const picks=D.picks.map(by), six=picks.slice(0,6), pinned=new Set(six.map(i=>i.id));
+const cnt=s=>D.items.filter(i=>i.src==s).length;
+const gm=D.monthly.github, mx=Math.max(...Object.values(gm));
+const mk=m=>D.year+'-'+String(m+1).padStart(2,'0');
+
+/* desktop */
+const sep=D.items.filter(i=>i.d.startsWith(mk(8))).sort((a,b)=>a.d<b.d?-1:1);
+const rail=M.map((m,i)=>{
+  if(i>=1&&i<=6) return i==1?`<div class="quiet">FEB–JUL<br>no public activity recorded in these sources</div>`:'';
+  const c=gm[mk(i)]||0;
+  return `<div class="m ${i==8?'cur':''}"><span>${m}</span><i style="width:${Math.max(3,c/mx*100)}%"></i><span>${c}</span></div>`}).join('');
+const entry=i=>`<div class="entry ${pinned.has(i.id)?'on':''}"><div class="when">${fd(i.d)}</div>
+ <div>${tag(i)}<br><h4>${esc(i.t)}</h4>${i.desc?`<p>${esc(i.desc)}</p>`:''}<div class="meta">${i.src=='github'?`${i.lang||'—'} · last commit observed ${fd(i.d)}`:i.src=='substack'?'nikema.substack.com':'YouTube · plays on click'}</div></div>
+ <div class="side">${i.yt?`<img src="${thumb(i.yt)}" alt="">`:''}<button class="pin ${pinned.has(i.id)?'on':''}">${pinned.has(i.id)?'Pinned · '+(six.findIndex(x=>x.id==i.id)+1):'+ Pin'}</button></div></div>`;
+const slots=Array.from({length:9},(_,k)=>six[k]?`<div class="slot f"><span class="n">${String(k+1).padStart(2,'0')} · ${T[six[k].src].toUpperCase()}</span><span class="tt">${esc(six[k].t)}</span><span class="n">${fd(six[k].d)}</span></div>`:`<div class="slot e">+</div>`).join('');
+const mixc=s=>six.filter(i=>i.src==s).length;
+document.getElementById('desk').innerHTML=`
+<header><div class="brand"><small>SHIPPED IT · @PROPHEN</small><b>Nikema’s 2026, logged.</b></div>
+ <div class="steps"><span>1 · Read</span><span class="cur">2 · Pin up to 9</span><span>3 · Play the year</span></div>
+ <button class="play">▶ Play the year</button></header>
+<div class="body">
+ <nav class="rail" aria-label="Months">${rail}</nav>
+ <main class="log">
+  <div class="filters"><span class="on">All ${D.items.length}</span><span>Repos ${cnt('github')}</span><span>Posts ${cnt('substack')}</span><span>Videos ${cnt('youtube')}</span><span class="search">⌕ Search titles and descriptions</span></div>
+  <div class="month"><h3>September</h3><span class="mono">${gm[mk(8)]} commits · ${D.monthly.substack[mk(8)]} posts · ${D.monthly.youtube[mk(8)]} videos</span></div>
+  ${sep.slice(0,6).map(entry).join('')}
+ </main>
+ <aside class="manifest">
+  <h5>Manifest <span class="mono">6 of 9 pinned</span></h5>
+  <div class="grid9">${slots}</div>
+  <div class="mix" aria-label="mix"><i style="flex:${mixc('github')}"></i><i class="p" style="flex:${mixc('substack')}"></i><i class="v" style="flex:${mixc('youtube')}"></i><i class="x" style="flex:3"></i></div>
+  <div class="mono" style="font-size:11px;color:var(--mute)">${mixc('github')} repos · ${mixc('substack')} posts · ${mixc('youtube')} videos · 3 open</div>
+  <div class="suggest">Not sure? Start from a suggested nine, <i>spread across the dates you were active</i>.<span class="mono">Not a ranking. We can’t see what performed best.</span></div>
+  <div class="btns"><button class="k">Fill 3 open slots</button><button>Clear all</button></div>
+  <div class="cov">GitHub: ${D.coverage.github.count} owned public repos · ${D.commits} default-branch commits. Repo dates are the latest observed commit, not launch dates.<br>Substack ${D.coverage.substack.count} posts · YouTube ${D.coverage.youtube.count} videos · complete for 2026.</div>
+ </aside>
+</div>`;
+
+/* phones */
+const oct=D.items.filter(i=>i.d.startsWith(mk(9))).sort((a,b)=>a.d<b.d?-1:1).slice(0,7);
+const pe=i=>`<div class="ph-e"><div><div class="w">${fd(i.d)} ${tag(i)}</div><h4>${esc(i.t)}</h4></div><div class="pb ${pinned.has(i.id)?'on':''}">${pinned.has(i.id)?six.findIndex(x=>x.id==i.id)+1:'+'}</div></div>`;
+const dots=Array.from({length:9},(_,k)=>`<i class="${six[k]?'f':''} ${six[k]&&six[k].src=='youtube'?'v':''}"></i>`).join('');
+const phHead=`<div class="ph-top"><span>9:41</span><span>● ● ●</span></div><div class="ph-hd"><small>SHIPPED IT · @PROPHEN</small><b>2026, logged.</b></div>
+ <div class="ph-filters"><span class="on">All ${D.items.length}</span><span>Repos ${cnt('github')}</span><span>Posts ${cnt('substack')}</span><span>Videos ${cnt('youtube')}</span><span>⌕</span></div>`;
+document.getElementById('ph1').innerHTML=phHead+`<div class="ph-month"><b>October</b><span>${gm[mk(9)]} commits · ${D.monthly.youtube[mk(9)]} videos</span></div>${oct.map(pe).join('')}
+ <div class="ph-bar"><b>6/9</b><div class="dots">${dots}</div><span class="go">▶ Play</span></div>`;
+const sl=Array.from({length:9},(_,k)=>six[k]?`<div class="sl"><span class="n">${k+1}</span><span>${esc(six[k].t.length>34?six[k].t.slice(0,32)+'…':six[k].t)}</span>${tag(six[k])}<span class="x" aria-label="Unpin">×</span></div>`:`<div class="sl e"><span class="n">${k+1}</span><span>Open slot</span><span></span><span></span></div>`).join('');
+document.getElementById('ph2').innerHTML=phHead+`<div class="ph-month"><b>October</b><span></span></div>${oct.slice(0,2).map(pe).join('')}<div class="dim"></div>
+ <div class="sheet"><div class="grab"></div><h5>Manifest <span>6 of 9 · in date order</span></h5>${sl}
+ <div class="btns" style="margin-top:12px"><button class="k">Fill 3 suggested</button><button>Clear</button><button class="play" style="margin-left:auto">▶ Play</button></div></div>`;
+
+/* states */
+const g=(n,v=[])=>`<div class="g">${Array.from({length:9},(_,k)=>`<i class="${k<n?'f':''} ${v.includes(k)?'v':''}"></i>`).join('')}</div>`;
+document.getElementById('states').innerHTML=`
+<div class="st"><span class="k">0/9 · First visit</span>${g(0)}Log opens with nothing pinned. One clear offer: <b>“Start with 9 suggested”</b>, spread across your dates and labelled “not a ranking.”</div>
+<div class="st"><span class="k">6/9 · In progress</span>${g(6,[2,5])}The count and slots stay docked: a side panel on desktop, a bar on mobile. Titles appear only when you open the manifest.</div>
+<div class="st"><span class="k">9/9 · Full</span>${g(9,[2,5,7])}<div class="toast">Manifest is full. Unpin one to add “Bill Buster”. [Choose…]</div>It never silently drops a pick.</div>
+<div class="st"><span class="k">Shared link · visitor</span><span class="who">Pinned by Nikema</span><br>Visitors see the owner’s nine, read-only. <b>“Make your own cut”</b> starts a separate copy kept in the visitor’s link. It never edits the rewind.</div>`;
+
+/* finale */
+const st=document.getElementById('stage'), DUR=16;
+const x=d=>5+((new Date(d)-new Date(D.year+'-01-01'))/864e5/365)*90;
+let h=`<div class="s-title" data-from="0" data-to="2.2"><div><span>SHIPPED IT · 2026</span><b>2026, logged.</b><span>${D.coverage.github.count} repos · ${D.coverage.substack.count} posts · ${D.coverage.youtube.count} videos</span></div></div>`;
+h+=`<div class="axis" data-from="2" data-to="16" ><div class="draw" data-from="2.2" data-to="16"></div></div>`;
+M.forEach((m,i)=>{h+=`<div class="mt" data-from="2" data-to="16" style="left:${5+(i+.5)/12*90}%">${m}</div>`;
+ const c=gm[mk(i)]; if(c) h+=`<div class="bar" data-from="${2.2+i*.2}" data-to="16" style="left:${5+(i+.5)/12*90-1.7}%;height:${c/mx*30}%"><em>${c}</em></div>`});
+h+=`<div class="qband" data-from="3" data-to="16" style="left:${5+1/12*90}%;width:${6/12*90}%">quiet in public data</div>`;
+picks.forEach((p,k)=>{const a=5+k*.9;
+ h+=`<div class="pinm" data-from="${a+.3}" data-to="16" style="left:${x(p.d)}%;height:${12+(k%3)*6}%"><i>${k+1}</i></div>`;
+ h+=`<div class="spot" data-from="${a}" data-to="${a+.9}"><div class="mono">${tag(p)} ${fd(p.d)}${p.src=='github'?' · last commit':''}</div><h4>${esc(p.t)}</h4>${p.desc?`<p>${esc(p.desc)}</p>`:''}${p.yt?`<img src="${thumb(p.yt)}" alt="">`:''}</div>`});
+h+=`<div class="wall" data-from="13.4" data-to="16"><div><b>Nine things from Nikema’s 2026.</b><span class="mono">Picked by Nikema · public data only<br>${D.commits} default-branch commits across ${D.coverage.github.count} repos</span></div>
+ <div class="g9">${picks.map((p,k)=>`<div class="${p.src=='youtube'?'v':''}"><small>${k+1} · ${T[p.src]} · ${fd(p.d)}</small>${esc(p.t)}</div>`).join('')}</div></div>`;
+st.innerHTML=h;
+const chaps=[['Title',0],['Year',2.2],['Pins',5],['Manifest',13.4]];
+document.getElementById('ctrl').innerHTML=`<button id="pp">❚❚ Pause</button><div class="chap">${chaps.map(c=>`<button data-seek="${c[1]}">${c[0]}</button>`).join('')}</div><button data-seek="0">⟲ Replay</button>`;
+/* tiny timeline engine: class .on inside [from,to); pause, seek, reduced-motion = manual */
+(function(){const els=[...st.querySelectorAll('[data-from]')],cb=[...document.querySelectorAll('.chap button')];
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let t=reduce?13.5:(+st.dataset.start||0),paused=reduce,last=performance.now();
+ const pp=document.getElementById('pp');pp.textContent=paused?'▶ Play':'❚❚ Pause';
+ function apply(){els.forEach(e=>e.classList.toggle('on',t>=+e.dataset.from&&t<+e.dataset.to));cb.forEach((b,i)=>b.classList.toggle('cur',t>=chaps[i][1]&&(i==chaps.length-1||t<chaps[i+1][1])))}
+ function tick(n){if(!paused){t=(t+(n-last)/1000)%DUR}last=n;apply();requestAnimationFrame(tick)}
+ pp.onclick=()=>{paused=!paused;pp.textContent=paused?'▶ Play':'❚❚ Pause'};
+ document.querySelectorAll('[data-seek]').forEach(b=>b.onclick=()=>{t=+b.dataset.seek;apply()});
+ requestAnimationFrame(tick)})();
+</script>
+</body></html>

@@ -1,0 +1,68 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { cardStats, coverageLabel, sourceState } from '../src/lib/story.ts'
+import { defaultFavorites, MAX_FAVORITES, tapeTracks } from '../src/lib/journey.ts'
+import { ShareCard } from '../src/components/ShareCard.tsx'
+import { sampleRewind, publicRewind } from '../netlify/lib/publicRewind.ts'
+import { storyHtml } from '../netlify/lib/storyHtml.ts'
+import { renderOg } from '../netlify/lib/og.ts'
+
+test('the tape flow is three steps and suggested tracks are honest starting picks', () => {
+  const sample = sampleRewind()
+  const picks = defaultFavorites(sample)
+  assert.ok(picks.length > 0 && picks.length <= MAX_FAVORITES)
+  assert.deepEqual(tapeTracks(sample, [...picks].reverse()).map(t => t.date), tapeTracks(sample, picks).map(t => t.date).sort())
+})
+test('sample is available without database or generation and has honest coverage', async () => {
+  const sample = await publicRewind('sample-2026')
+  assert.ok(sample?.sample)
+  assert.deepEqual(cardStats(sample!).map(s => s.value), [35, 6, 17, 960])
+  const partial = structuredClone(sample!)
+  partial.factSheet.sources[0].coverage.completeness = 'partial'
+  assert.match(coverageLabel(partial), /Partial/)
+  assert.equal(await publicRewind('../../anything'), null)
+})
+test('HTML unfurl metadata is present without JavaScript and escapes supplied names', () => {
+  const sample = sampleRewind()
+  sample.displayName = '"><script>alert(1)</script>'
+  const html = storyHtml('<html><head><title>App</title></head><body></body></html>', sample, 'https://example.test')
+  assert.ok(!html.includes('<script>alert(1)</script>'))
+  assert.ok(html.includes('https://example.test/og/sample-2026.png'))
+  assert.ok(html.includes('summary_large_image'))
+  assert.ok(html.includes('&lt;script&gt;'))
+})
+test('share composition includes real counts, sample label and coverage; OG is a 1200x630 PNG', async () => {
+  const sample = sampleRewind()
+  const markup = renderToStaticMarkup(ShareCard({ rewind: sample }))
+  for (const text of ['SAMPLE', '960', '35', '17', 'Public sources only', 'Nikema Prophet', 'Jan 1 – Dec 9, 2026']) assert.ok(markup.includes(text))
+  const png = await renderOg(sample)
+  assert.deepEqual([...png.slice(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10])
+  const buffer = Buffer.from(png)
+  assert.equal(buffer.readUInt32BE(16), 1200)
+  assert.equal(buffer.readUInt32BE(20), 630)
+})
+test('Mixtape share card stays honest for long names, sparse and failed sources', async () => {
+  const sample = sampleRewind()
+  assert.deepEqual(sample.factSheet.sources.map(s => sourceState(s).label), ['Checked', 'Checked', 'Checked'])
+  const sparse = structuredClone(sample)
+  sparse.sample = false
+  sparse.displayName = 'Dr. Maximiliana Featherstonehaugh-Vanderbilt of the Very Long Name Collective'
+  sparse.factSheet.sources = sparse.factSheet.sources.map(s => s.source === 'github' ? s : { ...s, status: 'error' as const })
+  const markup = renderToStaticMarkup(ShareCard({ rewind: sparse }))
+  assert.ok(!markup.includes('SAMPLE'))
+  assert.ok(markup.includes('YouTube couldn’t be read') && markup.includes('not counted'))
+  assert.ok(markup.includes('Partial recap'))
+  assert.ok(!markup.includes('YouTube videos'), 'failed sources contribute no counts')
+  assert.ok(!markup.includes('Checked'), 'complete sources need no badge; only exceptions are flagged')
+  assert.ok(markup.includes('Dr. Maximiliana') && markup.includes('…'), 'long names are clipped, not overflowing')
+  const partial = structuredClone(sample)
+  partial.factSheet.sources[0].coverage.completeness = undefined
+  assert.equal(sourceState(partial.factSheet.sources[0]).label, 'Partial')
+  const none = structuredClone(sample)
+  none.factSheet.sources = none.factSheet.sources.map(s => ({ ...s, status: 'error' as const, commits: undefined }))
+  assert.ok(renderToStaticMarkup(ShareCard({ rewind: none })).includes('No public source could be read'))
+  const png = Buffer.from(await renderOg(sparse))
+  assert.equal(png.readUInt32BE(16), 1200)
+  assert.equal(png.readUInt32BE(20), 630)
+})

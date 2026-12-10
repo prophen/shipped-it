@@ -1,0 +1,36 @@
+name: Chromatic
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visual-and-accessibility:
+    # Same-repository branches are already covered by push; forks get local checks only.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:a11y
+      - run: npm run build-storybook
+      - name: Publish to Chromatic
+        env:
+          CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+        run: |
+          if [ -z "$CHROMATIC_PROJECT_TOKEN" ]; then
+            echo "::notice::Set CHROMATIC_PROJECT_TOKEN to enable Chromatic publishing. Local accessibility and Storybook build checks passed."
+            exit 0
+          fi
+          npm run chromatic -- --storybook-build-dir=storybook-static --exit-zero-on-changes

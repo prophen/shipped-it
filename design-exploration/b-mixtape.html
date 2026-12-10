@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direction B · Mixtape</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+.board{font-family:var(--font-sans,system-ui);color:var(--foreground)}
+.board h1{font-size:20px;margin:0 0 4px}
+.board .thesis{color:var(--muted-foreground);font-size:13.5px;line-height:1.45;margin:0 0 10px;max-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font:500 11px/1 var(--font-mono,monospace);border:1px solid var(--border);border-radius:999px;padding:5px 8px;color:var(--muted-foreground)}
+.lbl{font:600 10.5px/1 var(--font-mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground);margin:18px 0 8px}
+.mock{border-radius:var(--radius,10px);overflow:hidden;box-shadow:0 0 0 1px var(--border)}
+.row{display:flex;gap:16px;align-items:flex-start}
+.note{font-size:12.5px;line-height:1.5;color:var(--muted-foreground);margin:10px 0 0}
+.note b{color:var(--foreground);font-weight:600}
+
+/* ---------- direction B tokens ---------- */
+.B{--cob:#2131D6;--cob2:#1A27B0;--cream:#FFF6E6;--ink:#121212;--yel:#FFD12E;--cor:#FF5A45;--mint:#38D99A;--lil:#C9B8FF;
+  background:var(--cream);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif}
+.B .mono{font-family:'JetBrains Mono',monospace}
+.B .hand{font-family:'Caveat',cursive}
+.B button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.ic{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;font:700 10px 'JetBrains Mono';border:2px solid var(--ink)}
+.ic.github{background:var(--mint)}.ic.substack{background:var(--yel)}.ic.youtube{background:var(--cor)}
+
+.desk{width:1280px;height:800px;zoom:.55;display:grid;grid-template-columns:1fr 470px}
+.crate{padding:26px 30px;overflow:hidden}
+.crate .top{display:flex;align-items:center;gap:16px}
+.crate h2{font-size:42px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;margin:0;line-height:.95}
+.crate .top .mono{font-size:12px;opacity:.6;margin-left:auto}
+.tabs{display:flex;gap:8px;margin:18px 0 16px;align-items:center}
+.tabs span{white-space:nowrap;border:2.5px solid var(--ink);border-radius:12px;padding:8px 11px;font-weight:700;font-size:14.5px;display:flex;gap:8px;align-items:center;background:#fff}
+.tabs span.on{background:var(--ink);color:var(--cream)}
+.tabs span em{font:700 11px 'JetBrains Mono';font-style:normal;opacity:.65}
+.tabs .search{margin-left:auto;font-weight:500;width:130px;color:#777}
+.objs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.obj{border:2.5px solid var(--ink);border-radius:14px;background:#fff;overflow:hidden;position:relative;box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column}
+.obj.r .band{height:10px;background:var(--mint);border-bottom:2.5px solid var(--ink)}
+.obj .in{padding:11px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.obj h4{margin:0;font-size:19px;font-weight:800;font-stretch:85%;line-height:1.05;letter-spacing:-.01em}
+.obj p{margin:0;font-size:13px;line-height:1.3;color:#444;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.obj .meta{font:500 10.5px 'JetBrains Mono';color:#666;margin-top:auto}
+.obj img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-bottom:2.5px solid var(--ink)}
+.obj.p{background:var(--cream)}
+.obj.p .stamp{position:absolute;right:10px;top:10px;width:38px;height:44px;border:2px dashed var(--ink);background:var(--yel);display:grid;place-items:center;font:700 9px 'JetBrains Mono';text-align:center;line-height:1.1}
+.obj.p h4{padding-right:44px;font-family:'Caveat';font-size:26px;font-weight:700;font-stretch:100%}
+.add{position:absolute;right:8px;bottom:8px;border:2.5px solid var(--ink)!important;background:var(--cream)!important;border-radius:999px;padding:4px 10px!important;font:700 12px 'JetBrains Mono'!important}
+.add.on{background:var(--ink)!important;color:var(--yel)!important}
+.obj.sel{outline:4px solid var(--cob);outline-offset:3px}
+.tape{background:var(--cob);color:#fff;padding:24px 26px;display:flex;flex-direction:column;gap:14px}
+.tape .hd{display:flex;justify-content:space-between;align-items:baseline}
+.tape .hd b{font-size:30px;font-weight:800;font-stretch:80%}
+.tape .hd .mono{font-size:12px;opacity:.8}
+.cass{background:var(--ink);border-radius:16px;padding:12px;position:relative}
+.cass .label{background:var(--cream);color:var(--ink);border-radius:8px;padding:8px 12px 12px;position:relative}
+.cass .label .hand{font-size:30px;line-height:1}
+.cass .label .stripe{height:8px;margin:6px -12px 0;background:linear-gradient(90deg,var(--cor) 0 33%,var(--yel) 33% 66%,var(--mint) 66%)}
+.cass .win{display:flex;justify-content:center;gap:70px;margin-top:-30px;position:relative}
+.reel{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#fff 0 7px,var(--ink) 8px 12px,#555 13px 27px,#ddd 28px);position:relative}
+.reel::after{content:'';position:absolute;inset:16px;border:3px dashed var(--ink);border-radius:50%}
+.spin .reel::after{animation:rot 2.2s linear infinite}
+.paused .reel::after{animation-play-state:paused}
+@keyframes rot{to{transform:rotate(360deg)}}
+.tl{display:flex;flex-direction:column}
+.tr{display:grid;grid-template-columns:26px 22px 1fr 18px;gap:10px;align-items:center;padding:6px 2px;border-bottom:1.5px dashed rgba(255,255,255,.35)}
+.tr .n{font:700 12px 'JetBrains Mono';opacity:.75}
+.tr .t{font-family:'Caveat';font-size:23px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .h{opacity:.6;font-size:14px;letter-spacing:-2px}
+.tr.e .t{opacity:.45}
+.ord{display:flex;background:var(--cob2);border-radius:999px;padding:3px;font:700 12px 'JetBrains Mono';width:max-content}
+.ord span{padding:6px 11px;border-radius:999px}.ord span.on{background:#fff;color:var(--cob)}
+.pressplay{margin-top:auto;display:flex;gap:10px;align-items:center}
+.pressplay button{background:var(--yel)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;box-shadow:3px 3px 0 var(--ink);border-radius:14px;padding:12px 18px!important;font:800 18px "Bricolage Grotesque"!important;white-space:nowrap}
+.pressplay .mono{font-size:11px;opacity:.75;line-height:1.4}
+
+.phone{width:390px;height:800px;zoom:.58;border-radius:34px;overflow:hidden;position:relative;box-shadow:0 0 0 8px #111,0 0 0 9px #444}
+.ph-top{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font:700 13px 'JetBrains Mono'}
+.ph-pad{padding:0 16px}
+.ph-pad h2{font-size:34px;font-weight:800;font-stretch:80%;margin:0 0 10px;line-height:.95}
+.ph-tabs{display:flex;gap:6px;overflow:hidden;white-space:nowrap;margin-bottom:12px}
+.ph-tabs span{border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px;background:#fff}
+.ph-tabs span.on{background:var(--ink);color:var(--cream)}
+.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ph-grid .obj h4{font-size:15px}
+.ph-grid .obj .in{padding:8px 9px 36px}
+.mini{position:absolute;left:10px;right:10px;bottom:16px;background:var(--cob);color:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.mini .reel{width:34px;height:34px;background:radial-gradient(circle,#fff 0 4px,var(--ink) 5px 7px,#555 8px 15px,#ddd 16px)}
+.mini .reel::after{inset:9px;border-width:2px}
+.mini .ticks{display:flex;gap:3px;flex:1}.mini .ticks i{flex:1;height:16px;border-radius:3px;border:1.5px solid rgba(255,255,255,.5)}
+.mini .ticks i.f{background:var(--yel);border-color:var(--yel)}
+.mini b{font:700 12px 'JetBrains Mono'}
+.ph-tape{background:var(--cob);color:#fff;height:100%}
+.ph-tape .tr .t{font-size:21px}
+.mv{display:flex;gap:4px}.mv i{font-style:normal;width:26px;height:26px;border:1.5px solid rgba(255,255,255,.5);border-radius:7px;display:grid;place-items:center;font-size:12px}
+
+.states{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.st{padding:12px;font-size:13.5px;line-height:1.35;border-right:2px solid var(--ink)}
+.st:last-child{border:0}
+.st .k{font:700 10px 'JetBrains Mono';letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:8px;opacity:.6}
+.st .tk{display:flex;gap:2px;margin-bottom:8px}.st .tk i{flex:1;height:14px;border-radius:3px;border:1.5px solid var(--ink)}.st .tk i.f{background:var(--cob);border-color:var(--cob)}
+.st .pill{display:inline-block;background:var(--ink);color:var(--yel);border-radius:8px;padding:6px 8px;font:700 11px/1.35 'JetBrains Mono';margin:2px 0 6px}
+
+/* finale */
+.stage{position:relative;aspect-ratio:16/9;width:100%;background:var(--cob);color:#fff;overflow:hidden}
+.stage [data-from]{opacity:0;transition:none}
+.stage [data-from].on{opacity:1;transition:opacity .45s ease,transform .7s cubic-bezier(.2,.9,.25,1.15)}
+.f-title{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.f-title .hand{font-size:30px;color:var(--yel)}
+.f-title b{display:block;font-size:76px;font-weight:800;font-stretch:75%;line-height:.9;letter-spacing:-.02em}
+.wave{position:absolute;left:4%;right:4%;bottom:5%;height:20%;display:flex;align-items:flex-end;gap:1.2%}
+.wave .mcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
+.wave .mcol i{width:100%;background:#fff;border-radius:3px 3px 0 0;transform-origin:bottom;transform:scaleY(0);transition:transform .6s cubic-bezier(.2,.9,.25,1.2)}
+.wave.on .mcol i{transform:scaleY(1)}
+.wave .mcol i.q{background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 2px,transparent 2px 5px);height:4px!important}
+.wave .mcol span{font:700 9px 'JetBrains Mono';opacity:.7}
+.head{position:absolute;bottom:5%;height:24%;width:3px;background:var(--yel);left:4%;box-shadow:0 0 0 3px rgba(255,209,46,.25)}
+.head::before{content:'';position:absolute;top:-6px;left:-5px;border:6.5px solid transparent;border-top-color:var(--yel)}
+.np{position:absolute;left:5%;right:5%;top:7%;height:58%;display:grid;grid-template-columns:44% 1fr;gap:4%;align-items:center;transform:translateX(30px)}
+.np.on{transform:none}
+.np .art{aspect-ratio:16/9;border:3px solid var(--ink);border-radius:12px;background:var(--cream);color:var(--ink);overflow:hidden;box-shadow:6px 6px 0 var(--ink);display:grid;place-items:center;text-align:center;padding:10px}
+.np .art img{width:100%;height:100%;object-fit:cover;display:block}
+.np .art.repo{background:var(--mint)}.np .art.post{background:var(--yel)}
+.np .art.vid{padding:0}
+.np .art b{font-size:28px;font-weight:800;font-stretch:80%;line-height:1}
+.np .art .hand{font-size:34px;line-height:1}
+.np .k{font:700 11px 'JetBrains Mono';color:var(--yel)}
+.np h4{margin:6px 0;font-size:27px;font-weight:800;font-stretch:85%;line-height:1;letter-spacing:-.01em}
+.np p{margin:0;font-size:13.5px;opacity:.85;line-height:1.3}
+.np .mono{font-size:10.5px;opacity:.7;display:block;margin-top:8px}
+.jc{position:absolute;inset:0;background:var(--cream);color:var(--ink);display:grid;grid-template-columns:38% 1fr;gap:4%;padding:4.5% 5%;transform:translateY(20px)}
+.jc.on{transform:none}
+.jc .hand{font-size:44px;line-height:.9;color:var(--cob)}
+.jc .mono{font-size:10.5px;line-height:1.55;display:block;margin-top:10px;opacity:.75}
+.jc ol{margin:0;padding:0;list-style:none;columns:1}
+.jc li{display:grid;grid-template-columns:22px 18px 1fr;gap:8px;align-items:center;border-bottom:1.5px dashed #bbb;padding:3.5px 0;font-family:Caveat;font-size:20px;line-height:1.05;white-space:nowrap;overflow:hidden}
+.jc li .n{font:700 10px 'JetBrains Mono'}
+.jc li .ic{width:16px;height:16px;border-width:1.5px;font-size:8px}
+.ctrl{display:flex;align-items:center;gap:8px;padding:9px 12px;font:700 11px 'JetBrains Mono';background:var(--ink);color:#fff}
+.ctrl button{border:2px solid #fff!important;border-radius:10px;padding:5px 9px!important}
+.ctrl .chap{display:flex;gap:4px;flex:1}
+.ctrl .chap button{flex:1;border:0!important;background:#2a2a2a!important;border-radius:6px;padding:6px 2px!important;font-size:10px;color:#aaa}
+.ctrl .chap button.cur{background:var(--yel)!important;color:var(--ink)}
+.beats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.beats div{font-size:12px;line-height:1.4;color:var(--muted-foreground);border-top:2px solid var(--border);padding-top:6px}
+.beats b{display:block;color:var(--foreground);font:600 11px var(--font-mono,monospace)}
+@media (prefers-reduced-motion:reduce){.stage [data-from].on{transition:none}.spin .reel::after{animation:none}.wave .mcol i{transition:none}}
+</style></head>
+<body>
+<div class="board">
+  <h1>B · Mixtape</h1>
+  <p class="thesis">Your year as a crate of things you made. You dig through it and put up to nine <b>tracks</b> on a tape. The tape has an order, a running time and your handwriting, so what you’ve picked stays in view. The finale plays it back, with the year’s activity as the waveform.</p>
+  <div class="chips"><span>Crate + tape panes</span><span>Bricolage / Caveat</span><span>Playhead + cuts</span><span>Tactile, loud</span></div>
+
+  <div class="lbl">Desktop · digging the crate, building the tape (1280 wide, scaled)</div>
+  <div class="mock B"><div class="desk" id="desk"></div></div>
+
+  <div class="lbl">Mobile · crate with docked mini-tape → full tape editor</div>
+  <div class="row"><div class="B phone" id="ph1"></div><div class="B phone" id="ph2"></div></div>
+
+  <div class="lbl">Favorites: how the tape behaves</div>
+  <div class="states B mock" id="states"></div>
+
+  <div class="lbl">Finale · “Side A” (live; a 16 s cut of the ~35 s piece)</div>
+  <div class="mock B"><div class="stage" id="stage"></div><div class="ctrl" id="ctrl"></div></div>
+  <div class="beats">
+    <div><b>0–2 s · Label</b>Handwritten tape label: “Nikema · 2026 · shipped.”</div>
+    <div><b>2–4.5 s · Waveform</b>Monthly activity rises as a waveform. Quiet months stay flat and hatched, not hidden.</div>
+    <div><b>4.5–13 s · Nine tracks</b>The playhead jumps to each track’s date; the artwork cuts in. Videos use real thumbnails.</div>
+    <div><b>13–16 s · J-card</b>Tracklist with totals and coverage, plus replay, share and open.</div>
+  </div>
+  <p class="note"><b>Why it works:</b> “nine tracks on a tape” makes the limit, the order and who made it obvious with no extra explanation, and shows off thumbnails best. <b>Risk:</b> the most stylised of the three. The mixtape idea has to stay light, and its loud colour needs care for contrast and long titles.</p>
+</div>
+
+<script>window.D={"year": 2026, "items": [{"id": "github:prophen/voice-memo", "src": "github", "t": "voice-memo", "d": "2026-12-09", "u": "https://github.com/prophen/voice-memo", "lang": "HTML"}, {"id": "github:prophen/case-studies", "src": "github", "t": "case-studies", "d": "2026-12-09", "u": "https://github.com/prophen/case-studies", "desc": "Source for work.nikema.dev — field notes and case studies on building in public.", "lang": "MDX"}, {"id": "github:prophen/hire-nikema", "src": "github", "t": "hire-nikema", "d": "2026-12-09", "u": "https://github.com/prophen/hire-nikema", "lang": "TypeScript"}, {"id": "github:prophen/side-quest-studio", "src": "github", "t": "side-quest-studio", "d": "2026-12-03", "u": "https://github.com/prophen/side-quest-studio", "desc": "A cozy pixel-art studio where creative work becomes part of your world.", "lang": "JavaScript"}, {"id": "github:prophen/dot-md", "src": "github", "t": "dot-md", "d": "2026-11-22", "u": "https://github.com/prophen/dot-md", "desc": "Discoverable professional profiles for people and AI agents.", "lang": "TypeScript"}, {"id": "github:prophen/pastebot-remix", "src": "github", "t": "pastebot-remix", "d": "2026-11-18", "u": "https://github.com/prophen/pastebot-remix", "lang": "Swift"}, {"id": "github:prophen/haunted-terminal", "src": "github", "t": "haunted-terminal", "d": "2026-10-31", "u": "https://github.com/prophen/haunted-terminal", "lang": "JavaScript"}, {"id": "github:prophen/mega-s01e04-before-i-looked", "src": "github", "t": "mega-s01e04-before-i-looked", "d": "2026-10-30", "u": "https://github.com/prophen/mega-s01e04-before-i-looked", "lang": "TypeScript"}, {"id": "github:prophen/mega-s01e03-what-it-shows", "src": "github", "t": "mega-s01e03-what-it-shows", "d": "2026-10-29", "u": "https://github.com/prophen/mega-s01e03-what-it-shows", "desc": "MEGA S01E03: date-report triage, issue evidence, and signed support KB", "lang": "HTML"}, {"id": "github:prophen/talk-to-the-book", "src": "github", "t": "talk-to-the-book", "d": "2026-10-26", "u": "https://github.com/prophen/talk-to-the-book", "lang": "TypeScript"}, {"id": "github:prophen/one-project-many-stories", "src": "github", "t": "one-project-many-stories", "d": "2026-10-19", "u": "https://github.com/prophen/one-project-many-stories", "desc": "A local, source-preserving editorial workspace for turning one project into three audience-specific ", "lang": "TypeScript"}, {"id": "github:prophen/touch-grass-coach", "src": "github", "t": "touch-grass-coach", "d": "2026-10-11", "u": "https://github.com/prophen/touch-grass-coach", "desc": "Log your screen time. Get roasted by an open-weight model. Go outside. Hacktoberfest Week 1 build.", "lang": "TypeScript"}, {"id": "github:prophen/clean-sweep", "src": "github", "t": "clean-sweep", "d": "2026-10-08", "u": "https://github.com/prophen/clean-sweep", "lang": "TypeScript"}, {"id": "github:prophen/ship-it", "src": "github", "t": "ship-it", "d": "2026-10-07", "u": "https://github.com/prophen/ship-it", "desc": "Ship It: a full-loop publisher agent for California Black Stories. Researches, verifies, drafts, que", "lang": "JavaScript"}, {"id": "github:prophen/fact-card-workflow", "src": "github", "t": "fact-card-workflow", "d": "2026-10-04", "u": "https://github.com/prophen/fact-card-workflow", "lang": "TypeScript"}, {"id": "github:prophen/california-black-stories", "src": "github", "t": "california-black-stories", "d": "2026-09-29", "u": "https://github.com/prophen/california-black-stories", "desc": "A Q&A agent that answers questions about Black history in California, grounded in a 150-story Sanity", "lang": "TypeScript"}, {"id": "github:prophen/bill-buster", "src": "github", "t": "bill-buster", "d": "2026-09-27", "u": "https://github.com/prophen/bill-buster", "desc": "Bill Buster: forward a bill, get competitor pricing research, approve an AI-drafted negotiation emai", "lang": "TypeScript"}, {"id": "github:prophen/alibi", "src": "github", "t": "alibi", "d": "2026-09-20", "u": "https://github.com/prophen/alibi", "desc": "Alibi: a sandbox-based audit harness that runs agent-written code in a throwaway Solari sandbox and ", "lang": "TypeScript"}, {"id": "github:prophen/nightly-micro-builds", "src": "github", "t": "nightly-micro-builds", "d": "2026-09-19", "u": "https://github.com/prophen/nightly-micro-builds", "lang": "Python"}, {"id": "github:prophen/grounded-research-agent", "src": "github", "t": "grounded-research-agent", "d": "2026-09-15", "u": "https://github.com/prophen/grounded-research-agent", "desc": "A grounded research agent built on SerpApi: plans searches, synthesizes cited answers.", "lang": "Python"}, {"id": "github:prophen/motion-brief", "src": "github", "t": "motion-brief", "d": "2026-09-14", "u": "https://github.com/prophen/motion-brief", "desc": "AI-assisted creative studio that turns a rough campaign prompt into an editable brief, visual, narra", "lang": "TypeScript"}, {"id": "github:prophen/prophen", "src": "github", "t": "prophen", "d": "2026-09-13", "u": "https://github.com/prophen/prophen"}, {"id": "github:prophen/social-content-agent", "src": "github", "t": "social-content-agent", "d": "2026-09-09", "u": "https://github.com/prophen/social-content-agent", "desc": "Human-in-the-loop AI workflow for generating, reviewing, approving, and scheduling LinkedIn content ", "lang": "TypeScript"}, {"id": "github:prophen/launchpad", "src": "github", "t": "launchpad", "d": "2026-09-07", "u": "https://github.com/prophen/launchpad", "desc": "Launchpad is a real-time client portal for website launches, bringing onboarding, asset collection, ", "lang": "TypeScript"}, {"id": "github:prophen/social-agent-day-1", "src": "github", "t": "social-agent-day-1", "d": "2026-08-16", "u": "https://github.com/prophen/social-agent-day-1", "lang": "TypeScript"}, {"id": "github:prophen/ai-travel-agent", "src": "github", "t": "ai-travel-agent", "d": "2026-01-30", "u": "https://github.com/prophen/ai-travel-agent", "desc": "AI Travel Agent", "lang": "CSS"}, {"id": "github:prophen/component-library", "src": "github", "t": "component-library", "d": "2026-01-28", "u": "https://github.com/prophen/component-library", "desc": "A collection of beautiful, reusable React components", "lang": "JavaScript"}, {"id": "github:prophen/quizzical", "src": "github", "t": "quizzical", "d": "2026-01-23", "u": "https://github.com/prophen/quizzical", "desc": "A quiz app built with React", "lang": "JavaScript"}, {"id": "github:prophen/react-business-card", "src": "github", "t": "react-business-card", "d": "2026-01-18", "u": "https://github.com/prophen/react-business-card", "desc": "React business card for Nikema Prophet", "lang": "JavaScript"}, {"id": "github:prophen/golddigger", "src": "github", "t": "golddigger", "d": "2026-01-14", "u": "https://github.com/prophen/golddigger", "desc": "Make mock gold buying transactions", "lang": "JavaScript"}, {"id": "github:prophen/movie-ai-app", "src": "github", "t": "movie-ai-app", "d": "2026-01-11", "u": "https://github.com/prophen/movie-ai-app", "desc": "Answer a few questions and get a movie recommendation", "lang": "JavaScript"}, {"id": "github:prophen/movie-watchlist", "src": "github", "t": "movie-watchlist", "d": "2026-01-10", "u": "https://github.com/prophen/movie-watchlist", "desc": "Movie search and watchlist", "lang": "JavaScript"}, {"id": "github:prophen/learning-journal-blog", "src": "github", "t": "learning-journal-blog", "d": "2026-01-08", "u": "https://github.com/prophen/learning-journal-blog", "desc": "A responsive website for a learning journal", "lang": "HTML"}, {"id": "github:prophen/color-scheme-generator", "src": "github", "t": "color-scheme-generator", "d": "2026-01-08", "u": "https://github.com/prophen/color-scheme-generator", "desc": "Pick a base color and submit to create different color schemes", "lang": "JavaScript"}, {"id": "github:prophen/restaurant-ordering-app", "src": "github", "t": "restaurant-ordering-app", "d": "2026-01-03", "u": "https://github.com/prophen/restaurant-ordering-app", "lang": "CSS"}, {"id": "substack:2ed37835d811", "src": "substack", "t": "November Update", "d": "2026-11-29", "u": "https://nikema.substack.com/p/november-update", "desc": "Spoiler: I’m still looking for my next role"}, {"id": "substack:5b1405a7b50d", "src": "substack", "t": "My ask was answered!", "d": "2026-10-25", "u": "https://nikema.substack.com/p/my-ask-was-answered"}, {"id": "substack:d6fc1ef09482", "src": "substack", "t": "October Updates + An Ask", "d": "2026-10-25", "u": "https://nikema.substack.com/p/october-updates-an-ask", "desc": "Here’s what I’ve been up to lately"}, {"id": "substack:2f7a6b54787f", "src": "substack", "t": "Update on my internship", "d": "2026-09-23", "u": "https://nikema.substack.com/p/update-on-my-internship", "desc": "I decided to pass"}, {"id": "substack:6be2ca188563", "src": "substack", "t": "Day one at DeepSpace", "d": "2026-09-22", "u": "https://nikema.substack.com/p/day-one-at-deepspace", "desc": "I can’t wait to start building"}, {"id": "substack:1e748c184977", "src": "substack", "t": "Just (re)start — again", "d": "2026-09-11", "u": "https://nikema.substack.com/p/just-restart-again", "desc": "The newsletter is changing because I have."}, {"id": "youtube:Rqa5wM2QVRs", "src": "youtube", "t": "Thoughtjar Demo | Turn Voice Memos into Something Useful", "d": "2026-12-08", "u": "https://www.youtube.com/watch?v=Rqa5wM2QVRs", "yt": "Rqa5wM2QVRs"}, {"id": "youtube:SKtK-VdL9cM", "src": "youtube", "t": "Talk to Your Voice Memos with Pip | Thoughtjar Demo", "d": "2026-12-08", "u": "https://www.youtube.com/watch?v=SKtK-VdL9cM", "yt": "SKtK-VdL9cM"}, {"id": "youtube:aciY87FQbxQ", "src": "youtube", "t": "My Year of More Shipped Work | Five Apps Built While Unemployed", "d": "2026-11-28", "u": "https://www.youtube.com/watch?v=aciY87FQbxQ", "yt": "aciY87FQbxQ"}, {"id": "youtube:4k2kMZN77UI", "src": "youtube", "t": "Clipboard Remix: Clipboard History for Mac (Click to Paste Text & Screenshots)", "d": "2026-11-18", "u": "https://www.youtube.com/watch?v=4k2kMZN77UI", "yt": "4k2kMZN77UI"}, {"id": "youtube:3cJb13e2ndU", "src": "youtube", "t": "One file for people and AI agents: a person.md at your own URL", "d": "2026-11-14", "u": "https://www.youtube.com/watch?v=3cJb13e2ndU", "yt": "3cJb13e2ndU"}, {"id": "youtube:K-CVyUl0Pvk", "src": "youtube", "t": "Haunted Terminal: an AI ghost story that writes and narrates itself (Gemma 4 + ElevenLabs)", "d": "2026-10-31", "u": "https://www.youtube.com/watch?v=K-CVyUl0Pvk", "yt": "K-CVyUl0Pvk"}, {"id": "youtube:SUf2oJdjbjY", "src": "youtube", "t": "Talk to the Book: Dictate a Memory, Hear Your First Draft (Gemma 4 + ElevenLabs)", "d": "2026-10-26", "u": "https://www.youtube.com/watch?v=SUf2oJdjbjY", "yt": "SUf2oJdjbjY"}, {"id": "youtube:qKRQhKB3e9s", "src": "youtube", "t": "One Project, Many Stories | AI Project Storytelling with Gemma", "d": "2026-10-19", "u": "https://www.youtube.com/watch?v=qKRQhKB3e9s", "yt": "qKRQhKB3e9s"}, {"id": "youtube:aPkAPw76DIw", "src": "youtube", "t": "Touch Grass Coach Demo 🌱 Turn Screen Time Into Outdoor Time", "d": "2026-10-11", "u": "https://www.youtube.com/watch?v=aPkAPw76DIw", "yt": "aPkAPw76DIw"}, {"id": "youtube:CklqOhinJwI", "src": "youtube", "t": "Clean Sweep: Turn Chores Into a Sport | Hackathon Demo", "d": "2026-10-08", "u": "https://www.youtube.com/watch?v=CklqOhinJwI", "yt": "CklqOhinJwI"}, {"id": "youtube:QsFOV1ztOFw", "src": "youtube", "t": "Clean Sweep: Turn Chores Into a Sport | Hackathon Demo", "d": "2026-10-08", "u": "https://www.youtube.com/watch?v=QsFOV1ztOFw", "yt": "QsFOV1ztOFw"}, {"id": "youtube:Sa18wrSdgQQ", "src": "youtube", "t": "A Human Approval Gate for AI-Generated History Fact Cards", "d": "2026-10-04", "u": "https://www.youtube.com/watch?v=Sa18wrSdgQQ", "yt": "Sa18wrSdgQQ"}, {"id": "youtube:hYWFyAtU46I", "src": "youtube", "t": "Ask California Black Stories: a Q&A agent that refuses to guess", "d": "2026-09-29", "u": "https://www.youtube.com/watch?v=hYWFyAtU46I", "yt": "hYWFyAtU46I"}, {"id": "youtube:NZQlbT3v-ag", "src": "youtube", "t": "Exa Gives You Evidence, Not Verdicts | AI Fact-Checking Demo", "d": "2026-09-27", "u": "https://www.youtube.com/watch?v=NZQlbT3v-ag", "yt": "NZQlbT3v-ag"}, {"id": "youtube:jZWoIH1JpZU", "src": "youtube", "t": "Bill Buster: Paste a Bill, Pay Less (Convex All Gas Hackathon)", "d": "2026-09-22", "u": "https://www.youtube.com/watch?v=jZWoIH1JpZU", "yt": "jZWoIH1JpZU"}, {"id": "youtube:EFeR-W4iiL4", "src": "youtube", "t": "MotionBrief Walkthrough", "d": "2026-09-14", "u": "https://www.youtube.com/watch?v=EFeR-W4iiL4", "yt": "EFeR-W4iiL4"}, {"id": "youtube:HWN_2BmjthY", "src": "youtube", "t": "Building a Human-in-the-Loop AI Content Workflow | Next.js, OpenAI & Supabase", "d": "2026-09-07", "u": "https://www.youtube.com/watch?v=HWN_2BmjthY", "yt": "HWN_2BmjthY"}], "monthly": {"github": {"2026-09": 374, "2026-01": 100, "2026-10": 206, "2026-12": 64, "2026-11": 164, "2026-08": 52}, "substack": {"2026-11": 1, "2026-10": 2, "2026-09": 3}, "youtube": {"2026-12": 2, "2026-11": 3, "2026-10": 7, "2026-09": 5}}, "coverage": {"github": {"count": 35, "scope": "owned public non-fork repositories with your default-branch commits in the requested period"}, "substack": {"count": 6, "scope": "publicly listed Substack posts in the requested period"}, "youtube": {"count": 17, "scope": "public videos in the channel uploads playlist in the requested period"}}, "commits": 960, "picks": ["github:prophen/component-library", "substack:1e748c184977", "youtube:EFeR-W4iiL4", "github:prophen/california-black-stories", "substack:d6fc1ef09482", "youtube:K-CVyUl0Pvk", "github:prophen/dot-md", "youtube:aciY87FQbxQ", "github:prophen/side-quest-studio"]};</script>
+<script>
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const by=id=>D.items.find(i=>i.id==id), fd=d=>M[+d.slice(5,7)-1]+' '+(+d.slice(8,10));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T={github:'Repo',substack:'Post',youtube:'Video'}, L={github:'R',substack:'P',youtube:'V'};
+const ic=i=>`<span class="ic ${i.src}" aria-label="${T[i.src]}">${L[i.src]}</span>`;
+const thumb=v=>`https://i.ytimg.com/vi/${v}/mqdefault.jpg`;
+const mk=m=>D.year+'-'+String(m+1).padStart(2,'0');
+const picks=D.picks.map(by), tape=picks.slice(0,7), on=new Set(tape.map(i=>i.id));
+const cnt=s=>D.items.filter(i=>i.src==s).length;
+const short=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+
+const obj=i=>{const s=on.has(i.id);
+ if(i.src=='youtube')return `<div class="obj v ${s?'sel':''}"><img src="${thumb(i.yt)}" alt=""><div class="in"><h4>${esc(short(i.t,58))}</h4><div class="meta">${fd(i.d)} · video</div></div><button class="add ${s?'on':''}">${s?'✓ Track '+(tape.indexOf(i)+1):'+ Tape'}</button></div>`;
+ if(i.src=='substack')return `<div class="obj p ${s?'sel':''}"><div class="stamp">${M[+i.d.slice(5,7)-1].toUpperCase()}<br>${i.d.slice(8,10)}</div><div class="in"><h4>${esc(i.t)}</h4>${i.desc?`<p>${esc(i.desc)}</p>`:''}<div class="meta">post</div></div><button class="add ${s?'on':''}">${s?'✓ Track '+(tape.indexOf(i)+1):'+ Tape'}</button></div>`;
+ return `<div class="obj r ${s?'sel':''}"><div class="band"></div><div class="in"><h4>${esc(i.t)}</h4>${i.desc?`<p>${esc(i.desc)}</p>`:'<p style="opacity:.5">No description on GitHub</p>'}<div class="meta">${i.lang||'—'} · last commit ${fd(i.d)}</div></div><button class="add ${s?'on':''}">${s?'✓ Track '+(tape.indexOf(i)+1):'+ Tape'}</button></div>`};
+const tr=(k,i)=>i?`<div class="tr"><span class="n">${String(k+1).padStart(2,'0')}</span>${ic(i)}<span class="t">${esc(i.t)}</span><span class="h">⋮⋮</span></div>`:`<div class="tr e"><span class="n">${String(k+1).padStart(2,'0')}</span><span></span><span class="t">— empty —</span><span></span></div>`;
+const cass=(big)=>`<div class="cass"><div class="label"><span class="hand">Nikema · 2026 · shipped</span><div class="stripe"></div></div><div class="win"><div class="reel"></div><div class="reel"></div></div></div>`;
+const crateItems=['github:prophen/side-quest-studio','youtube:aciY87FQbxQ','substack:'+by(D.picks[4]).id.split(':')[1],'github:prophen/bill-buster','youtube:K-CVyUl0Pvk','github:prophen/dot-md','substack:'+D.items.find(i=>i.t.startsWith('November')).id.split(':')[1],'youtube:4k2kMZN77UI'].map(by);
+document.getElementById('desk').innerHTML=`
+<section class="crate">
+ <div class="top"><h2>The crate</h2><span class="mono">${D.items.length} public things from 2026 · newest first</span></div>
+ <div class="tabs"><span>★ Suggested <em>9</em></span><span class="on">Everything <em>${D.items.length}</em></span><span>${ic({src:'github'})} Repos <em>${cnt('github')}</em></span><span>${ic({src:'substack'})} Posts <em>${cnt('substack')}</em></span><span>${ic({src:'youtube'})} Videos <em>${cnt('youtube')}</em></span><span class="search">⌕ Search</span></div>
+ <div class="objs">${crateItems.map(obj).join('')}</div>
+</section>
+<aside class="tape">
+ <div class="hd"><b>Your tape</b><span class="mono">7 of 9 tracks · ≈ 31 s</span></div>
+ ${cass()}
+ <div class="ord"><span class="on">Date order</span><span>My order</span></div>
+ <div class="tl">${Array.from({length:9},(_,k)=>tr(k,tape[k])).join('')}</div>
+ <div class="pressplay"><button>▶ Press play</button><span class="mono">2 slots left. The tape plays fine as is.<br>Picks save into the share link only.</span></div>
+</aside>`;
+
+const vids=D.items.filter(i=>i.src=='youtube').slice(2,8);
+document.getElementById('ph1').innerHTML=`<div class="ph-top"><span>9:41</span><span>● ● ●</span></div>
+<div class="ph-pad"><h2>The crate</h2><div class="ph-tabs"><span>★ Suggested</span><span>Everything</span><span class="on">Videos ${cnt('youtube')}</span><span>Repos</span></div>
+<div class="ph-grid">${vids.map(obj).join('')}</div></div>
+<div class="mini"><div class="reel"></div><b>7/9</b><div class="ticks">${Array.from({length:9},(_,k)=>`<i class="${k<7?'f':''}"></i>`).join('')}</div><b>Tape ▴</b></div>`;
+document.getElementById('ph2').innerHTML=`<div class="ph-tape"><div class="ph-top"><span>9:41</span><span>Done</span></div>
+<div class="ph-pad"><div class="tape" style="padding:0;background:none">
+ <div class="hd"><b>Your tape</b><span class="mono">7/9 · ≈ 31 s</span></div>${cass()}
+ <div class="ord"><span>Date order</span><span class="on">My order</span></div>
+ <div class="tl">${Array.from({length:9},(_,k)=>tape[k]?`<div class="tr" style="grid-template-columns:24px 22px 1fr 58px"><span class="n">${k+1}</span>${ic(tape[k])}<span class="t">${esc(tape[k].t)}</span><span class="mv"><i aria-label="Move up">↑</i><i aria-label="Remove">×</i></span></div>`:tr(k)).join('')}</div>
+ <div class="pressplay" style="margin-top:10px"><button>▶ Press play</button></div></div></div></div>`;
+
+const tk=n=>`<div class="tk">${Array.from({length:9},(_,k)=>`<i class="${k<n?'f':''}"></i>`).join('')}</div>`;
+document.getElementById('states').innerHTML=`
+<div class="st"><span class="k">Blank tape</span>${tk(0)}Opens on the <b>★ Suggested</b> tab: nine items spread across your active months. <span class="pill">Not a ranking</span><br>One tap adds all nine; each stays removable.</div>
+<div class="st"><span class="k">Adding</span>${tk(5)}The card’s button flips to <b>“✓ Track 5”</b>, so it shows its place on the tape. The mini-tape ticks fill in on every screen.</div>
+<div class="st"><span class="k">Tape full</span>${tk(9)}<span class="pill">Tape’s full (9/9). Swap “Bill Buster” in for…?</span><br>Shows the tracklist and asks which one to replace.</div>
+<div class="st"><span class="k">Shared link</span>${tk(9)}Label reads <b>“Nikema’s tape.”</b> Visitors can play it; <b>“Make your own tape”</b> opens a blank copy. The owner’s link never changes.</div>`;
+
+/* finale */
+const st=document.getElementById('stage'),DUR=16;
+const tot=M.map((m,i)=>{const k=mk(i);return {g:D.monthly.github[k]||0,s:D.monthly.substack[k]||0,y:D.monthly.youtube[k]||0}});
+const gmx=Math.max(...tot.map(o=>o.g));
+const pos=d=>4+((new Date(d)-new Date(D.year+'-01-01'))/864e5/365)*92;
+let h=`<div class="f-title" data-from="0" data-to="2.1"><div><span class="hand">side A</span><b>Nikema · 2026<br>shipped</b><span class="mono" style="font-size:11px;opacity:.7">${D.coverage.github.count} repos · ${D.coverage.substack.count} posts · ${D.coverage.youtube.count} videos</span></div></div>`;
+h+=`<div class="wave" id="wave" data-from="2" data-to="13.2">${tot.map((o,i)=>`<div class="mcol">${o.g+o.s+o.y?`<i style="height:${Math.max(6,o.g/gmx*70)}%;transition-delay:${i*.06}s"></i><i style="height:${(o.s+o.y)*3}%;background:var(--yel);transition-delay:${i*.06+.1}s"></i>`:`<i class="q"></i>`}<span>${M[i][0]}</span></div>`).join('')}</div>`;
+h+=`<div class="head" id="head" data-from="2" data-to="13.2"></div>`;
+h+=`<div class="f-title" data-from="2.2" data-to="4.4" style="place-items:start center;padding-top:9%"><div><b style="font-size:44px">The year at a glance</b><span class="mono" style="font-size:11px;opacity:.75">white = commits · yellow = posts + videos · hatched = quiet in public data</span></div></div>`;
+const art=p=>p.yt?`<div class="art vid"><img src="${thumb(p.yt)}" alt=""></div>`:p.src=='substack'?`<div class="art post"><span class="hand">${esc(p.t)}</span></div>`:`<div class="art repo"><b>${esc(p.t)}</b></div>`;
+picks.forEach((p,k)=>{const a=4.5+k*.95;h+=`<div class="np" data-from="${a}" data-to="${a+.95}" data-pos="${pos(p.d)}">${art(p)}<div><span class="k">TRACK ${String(k+1).padStart(2,'0')} / 09 · ${T[p.src].toUpperCase()} · ${fd(p.d).toUpperCase()}</span><h4>${esc(p.t)}</h4>${p.desc?`<p>${esc(p.desc)}</p>`:''}<span class="mono">${p.src=='github'?'date = latest commit observed':p.src=='youtube'?'plays on youtube-nocookie after a tap':'nikema.substack.com'}</span></div></div>`});
+h+=`<div class="jc" data-from="13.2" data-to="16"><div><span class="hand">Nikema’s tape<br>side A · 2026</span><span class="mono">Picked by Nikema<br>${D.commits} default-branch commits<br>${D.coverage.github.count} public repos · ${D.coverage.substack.count} posts · ${D.coverage.youtube.count} videos<br>Public data only · coverage complete</span></div>
+<ol>${picks.map((p,k)=>`<li><span class="n">${String(k+1).padStart(2,'0')}</span>${ic(p)}<span>${esc(short(p.t,44))}</span></li>`).join('')}</ol></div>`;
+st.innerHTML=h;
+const chaps=[['Label',0],['Waveform',2.2],['Tracks',4.5],['J-card',13.2]];
+document.getElementById('ctrl').innerHTML=`<button id="pp">❚❚ Pause</button><div class="chap">${chaps.map(c=>`<button data-seek="${c[1]}">${c[0]}</button>`).join('')}</div><button data-seek="0">⟲ Replay</button>`;
+(function(){const els=[...st.querySelectorAll('[data-from]')],cb=[...document.querySelectorAll('.chap button')],head=document.getElementById('head'),nps=[...st.querySelectorAll('.np')];
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let t=reduce?13.5:(+st.dataset.start||0),paused=reduce,last=performance.now();
+ const pp=document.getElementById('pp');const sync=()=>{pp.textContent=paused?'▶ Play':'❚❚ Pause';st.classList.toggle('paused',paused)};sync();
+ function apply(){els.forEach(e=>e.classList.toggle('on',t>=+e.dataset.from&&t<+e.dataset.to));
+  cb.forEach((b,i)=>b.classList.toggle('cur',t>=chaps[i][1]&&(i==chaps.length-1||t<chaps[i+1][1])));
+  let x=4; if(t<4.5) x=4+Math.max(0,Math.min(1,(t-2.2)/2.2))*92; else {const c=nps.find(n=>n.classList.contains('on'));x=c?+c.dataset.pos:96}
+  head.style.left=x+'%'; head.style.transition=t<4.5?'none':'left .5s cubic-bezier(.2,.9,.25,1)'}
+ function tick(n){if(!paused){t=(t+(n-last)/1000)%DUR}last=n;apply();requestAnimationFrame(tick)}
+ pp.onclick=()=>{paused=!paused;sync()};
+ document.querySelectorAll('[data-seek]').forEach(b=>b.onclick=()=>{t=+b.dataset.seek;apply()});
+ requestAnimationFrame(tick)})();
+</script>
+</body></html>

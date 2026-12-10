@@ -1,0 +1,122 @@
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
+import type { Highlight } from '../lib/journey'
+import type { Rewind } from '../lib/types'
+import { monthWave, shortDate, sourceNames, tapeTracks, yearPosition } from '../lib/journey'
+import { cardStats, coverageLabel } from '../lib/story'
+import SourceIcon from './SourceIcon'
+import Cassette from './Cassette'
+import { prepareTrack, artworkSnapshot, allArtworkSettled } from '../lib/artwork'
+import type { Artwork } from '../lib/artwork'
+
+const LABEL_MS = 2500, YEAR_MS = 3500
+const lane: Record<Highlight['source'], number> = { github: 22, substack: 44, youtube: 66 }
+
+function Art({ item, artwork }: { item: Highlight; artwork: Artwork | null }) {
+  return <div className={`side-art art-${item.source}${artwork ? ' prepared-art' : ''}`}>
+    {artwork ? <><img className="prepared-image" src={artwork.imageUrl} alt="" />{artwork.siteUrl && <a className="prepared-caption" href={artwork.siteUrl} target="_blank" rel="noreferrer">{artwork.kind === 'screenshot' ? 'Screenshot of' : 'Social preview from'} {new URL(artwork.siteUrl).hostname} ↗</a>}</>
+      : <span aria-hidden="true">{item.title}</span>}
+  </div>
+}
+
+export default function Journey({ rewind, selected }: { rewind: Rewind; selected: string[] }) {
+  const tracks = tapeTracks(rewind, selected)
+  const wave = monthWave(rewind)
+  const months = wave.rows.length
+  const trackMs = Math.round(Math.min(3200, Math.max(2200, 26000 / Math.max(1, tracks.length))))
+  const end = tracks.length + 2
+  const [frame, setFrame] = useState(-1)
+  const [playing, setPlaying] = useState(false)
+  const [preparing, setPreparing] = useState(false)
+  const [artwork, setArtwork] = useState<Record<string, Artwork | null> | null>(null)
+  const request = useRef(0)
+  useEffect(() => () => { request.current++ }, [])
+  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const change = () => { setReduced(query.matches); if (query.matches) setPlaying(false) }
+    query.addEventListener('change', change); return () => query.removeEventListener('change', change)
+  }, [])
+  useEffect(() => {
+    if (!playing || frame >= end) return
+    const timer = setTimeout(() => { setFrame(frame + 1); if (frame + 1 >= end) setPlaying(false) }, frame === 0 ? LABEL_MS : frame === 1 ? YEAR_MS : trackMs)
+    return () => clearTimeout(timer)
+  }, [playing, frame, end, trackMs])
+  useEffect(() => {
+    const pause = () => { if (document.hidden) setPlaying(false) }
+    document.addEventListener('visibilitychange', pause); return () => document.removeEventListener('visibilitychange', pause)
+  }, [])
+  const totalSeconds = Math.round((LABEL_MS + YEAR_MS + trackMs * tracks.length) / 1000)
+  const current = frame >= 2 && frame < end ? tracks[frame - 2] : undefined
+  const reachedTracks = frame >= end ? tracks.length : Math.max(0, frame - 1)
+  const head = current ? yearPosition(rewind, current.date, months) : frame === 1 ? 1 : 0
+  const points = tracks.map(t => ({ x: yearPosition(rewind, t.date, months) * 100, y: lane[t.source] }))
+  const busiest = wave.rows.reduce((a, b) => b.commits > a.commits ? b : a, wave.rows[0])
+  async function startAt(next: number, autoplay: boolean) {
+    const token = ++request.current
+    setPlaying(false)
+    const pending = Promise.all(tracks.map(item => prepareTrack(rewind.slug, item)))
+    if (!allArtworkSettled(rewind.slug, tracks)) {
+      setPreparing(true)
+      await new Promise<void>(resolve => { const timer = setTimeout(resolve, 3000); void pending.then(() => { clearTimeout(timer); resolve() }) })
+    }
+    if (token !== request.current) return
+    setArtwork(artworkSnapshot(rewind.slug, tracks))
+    setPreparing(false); setFrame(next); setPlaying(autoplay)
+  }
+  function play() {
+    if (frame < 0 || frame >= end || reduced || !artwork) { void startAt(0, !reduced); return }
+    setPlaying(true)
+  }
+  function seek(next: number) {
+    const target = Math.max(0, Math.min(end, next))
+    if (!artwork && target >= 2 && target < end) { void startAt(target, false); return }
+    request.current++; setPreparing(false); setPlaying(false); setFrame(target)
+  }
+  const chapters = [{ label: 'Label', aria: 'Label' }, { label: 'Year', aria: 'Year' }, ...tracks.map((t, i) => ({ label: String(i + 1), aria: `Track ${i + 1}, ${t.title}` })), { label: 'End', aria: 'Finale' }]
+  const showWave = frame >= 1 && frame < end
+  return <section className={`journey${playing ? ' is-playing' : ''}`} aria-label="Your year in motion" data-journey-controls>
+    <div className="journey-heading"><p className="eyebrow">Your year in motion</p><span>{reduced ? 'At your pace · reduced motion' : `About ${totalSeconds} seconds · no sound`}</span></div>
+    {preparing && <p className="art-preparing" role="status">Preparing your tape…</p>}
+    <div className={`journey-canvas frame-${frame < 0 ? 'poster' : frame === 0 ? 'label' : frame === 1 ? 'year' : frame >= end ? 'end' : 'track'}`}>
+      {frame < 0 && <div className="journey-poster">
+        <Cassette name={rewind.displayName} year={rewind.year} large />
+        <p>{tracks.length} {tracks.length === 1 ? 'track' : 'tracks'} in date order, with the year’s public activity as the waveform.</p>
+        <button disabled={preparing} onClick={play}>{preparing ? 'Preparing your tape…' : reduced ? 'Explore your tape' : '▶ Play your tape'}</button>
+      </div>}
+      {frame === 0 && <div className="journey-label" key="label"><h2><span>{rewind.displayName}</span><span className="journey-label-year">{rewind.year}</span></h2><ul className="journey-label-stats">{cardStats(rewind).map(s => <li key={s.label}><strong>{s.value.toLocaleString()}</strong> {s.label}</li>)}</ul></div>}
+      {frame === 1 && <div className="journey-year" key="year"><h2>The year at a glance</h2>
+        <p className="fine">{wave.hasTotals ? <>White bars are GitHub commits; yellow bars are posts and videos published. Hatched months are quiet in public data, not zero effort.{busiest?.commits ? ` Busiest commit month: ${busiest.label}, ${busiest.commits.toLocaleString()}.` : ''}</> : 'This older snapshot has no monthly totals, so only your tracks are placed on the year.'}</p>
+        <ul className="visually-hidden">{wave.rows.map(r => <li key={r.key}>{r.label}: {r.counts.length ? r.counts.map(c => `${c.value} ${c.label}`).join(', ') : 'no collected public activity'}</li>)}</ul>
+      </div>}
+      {current && <article className={`journey-track track-${current.source}`} key={current.id}>
+        <Art item={current} artwork={artwork?.[current.id] ?? null} />
+        <div><p className="track-kicker">Track {String(frame - 1).padStart(2, '0')} / {String(tracks.length).padStart(2, '0')} · {sourceNames[current.source]} · {shortDate(current.date)}</p>
+          <h2><a href={current.url} target="_blank" rel="noreferrer">{current.title} <span aria-hidden="true">↗</span></a></h2>
+          {current.description && <p>{current.description}</p>}
+          <p className="fine">{current.source === 'github' ? 'Date is the latest collected commit, not the launch.' : current.source === 'youtube' ? 'Opens on YouTube.' : 'Opens on Substack.'}</p></div>
+      </article>}
+      {frame >= end && <div className="journey-ending" key="end">
+        <h2>{rewind.displayName}</h2>
+        {tracks.length ? <ol className="jcard-list">{tracks.map((t, i) => <li key={t.id} style={{ '--order': i } as CSSProperties}><span className="n">{String(i + 1).padStart(2, '0')}</span><SourceIcon source={t.source} /><a href={t.url} target="_blank" rel="noreferrer"><span className="visually-hidden">{sourceNames[t.source]}: </span>{t.title}</a></li>)}</ol>
+          : <p className="jcard-empty">No tracks on this tape. Your collected totals are below.</p>}
+        <footer className="jcard-summary">
+          <ul className="jcard-stats">{cardStats(rewind).map(s => <li key={s.label}><strong>{s.value.toLocaleString()}</strong> {s.label.replace('default branches', 'default\u00a0branches')}</li>)}</ul>
+          <p className="fine">{coverageLabel(rewind)}</p>
+        </footer>
+      </div>}
+      {showWave && <div className="wave" aria-hidden="true">
+        <div className="wave-bars">{wave.rows.map((r, i) => <div key={r.key} className={`wave-month${r.quiet ? ' quiet' : ''}`} style={{ '--i': i } as CSSProperties}>
+          {r.commits > 0 && <i className="w-commits" style={{ height: `${Math.max(4, r.commits / wave.maxCommits * 100)}%` }} />}
+          {r.published > 0 && <i className="w-published" style={{ height: `${Math.max(4, r.published / wave.maxPublished * 55)}%` }} />}
+          <span>{r.label.slice(0, 3)}</span></div>)}</div>
+        <svg className="wave-line" viewBox="0 0 100 100" preserveAspectRatio="none">{points.slice(1, reachedTracks).map((p, i) => <line key={i} x1={points[i].x} y1={points[i].y} x2={p.x} y2={p.y} vectorEffect="non-scaling-stroke" />)}</svg>
+        {points.slice(0, reachedTracks).map((p, i) => <span key={i} className={`wave-star${i === frame - 2 ? ' now' : ''}`} style={{ left: `${p.x}%`, top: `${p.y}%` }}>{i + 1}</span>)}
+        <span className={`playhead${frame === 1 ? ' sweep' : ''}`} style={{ left: `${head * 100}%` }} />
+      </div>}
+    </div>
+    <div className="journey-timeline" role="group" aria-label="Tape chapters">{chapters.map((c, i) => <button key={i} aria-label={`Journey: ${c.aria}`} aria-current={frame === i ? 'step' : undefined} className={frame >= i ? 'reached' : ''} onClick={() => seek(i)}>{c.label}</button>)}</div>
+    <div className="journey-controls"><button className="secondary small" disabled={frame <= 0} onClick={() => seek(frame - 1)}>← Previous</button><button className="small" disabled={preparing} onClick={() => playing ? setPlaying(false) : play()}>{playing ? 'Pause' : frame >= end ? 'Replay your tape' : frame < 0 ? 'Start' : reduced ? 'Restart' : 'Resume'}</button><button className="secondary small" disabled={frame >= end} onClick={() => seek(frame + 1)}>Next →</button></div>
+    <p className="fine journey-note">Monthly figures are collected public activity, not a streak. {wave.hasTotals ? '' : 'This older snapshot has no full monthly totals. '}Missing or partial sources stay incomplete. The share image keeps your totals; the link keeps your tracks.</p>
+  </section>
+}

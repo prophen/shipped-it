@@ -1,0 +1,653 @@
+{
+  "year": 2026,
+  "collectionVersion": 5,
+  "sources": [
+    {
+      "source": "github",
+      "status": "ok",
+      "items": [
+        {
+          "id": "github:prophen/voice-memo",
+          "title": "voice-memo",
+          "language": "HTML",
+          "date": "2026-12-09T07:05:40.000Z",
+          "url": "https://github.com/prophen/voice-memo"
+        },
+        {
+          "id": "github:prophen/hire-nikema",
+          "title": "hire-nikema",
+          "language": "TypeScript",
+          "date": "2026-12-09T02:04:58.000Z",
+          "url": "https://github.com/prophen/hire-nikema"
+        },
+        {
+          "id": "github:prophen/dot-md",
+          "title": "dot-md",
+          "description": "Discoverable professional profiles for people and AI agents.",
+          "language": "TypeScript",
+          "date": "2026-11-22T03:03:02.000Z",
+          "url": "https://github.com/prophen/dot-md"
+        },
+        {
+          "id": "github:prophen/pastebot-remix",
+          "title": "pastebot-remix",
+          "language": "Swift",
+          "date": "2026-11-18T15:50:46.000Z",
+          "url": "https://github.com/prophen/pastebot-remix"
+        },
+        {
+          "id": "github:prophen/mega-s01e04-before-i-looked",
+          "title": "mega-s01e04-before-i-looked",
+          "language": "TypeScript",
+          "date": "2026-10-30T04:10:06.000Z",
+          "url": "https://github.com/prophen/mega-s01e04-before-i-looked"
+        },
+        {
+          "id": "github:prophen/talk-to-the-book",
+          "title": "talk-to-the-book",
+          "language": "TypeScript",
+          "date": "2026-10-26T06:01:48.000Z",
+          "url": "https://github.com/prophen/talk-to-the-book"
+        },
+        {
+          "id": "github:prophen/touch-grass-coach",
+          "title": "touch-grass-coach",
+          "description": "Log your screen time. Get roasted by an open-weight model. Go outside. Hacktoberfest Week 1 build.",
+          "language": "TypeScript",
+          "date": "2026-10-11T18:45:44.000Z",
+          "url": "https://github.com/prophen/touch-grass-coach"
+        },
+        {
+          "id": "github:prophen/ship-it",
+          "title": "ship-it",
+          "description": "Ship It: a full-loop publisher agent for California Black Stories. Researches, verifies, drafts, que",
+          "language": "JavaScript",
+          "date": "2026-10-07T23:48:15.000Z",
+          "url": "https://github.com/prophen/ship-it"
+        },
+        {
+          "id": "github:prophen/fact-card-workflow",
+          "title": "fact-card-workflow",
+          "language": "TypeScript",
+          "date": "2026-10-04T21:58:30.000Z",
+          "url": "https://github.com/prophen/fact-card-workflow"
+        },
+        {
+          "id": "github:prophen/bill-buster",
+          "title": "bill-buster",
+          "description": "Bill Buster: forward a bill, get competitor pricing research, approve an AI-drafted negotiation emai",
+          "language": "TypeScript",
+          "date": "2026-09-27T01:39:25.000Z",
+          "url": "https://github.com/prophen/bill-buster"
+        },
+        {
+          "id": "github:prophen/nightly-micro-builds",
+          "title": "nightly-micro-builds",
+          "language": "Python",
+          "date": "2026-09-19T06:53:22.000Z",
+          "url": "https://github.com/prophen/nightly-micro-builds"
+        },
+        {
+          "id": "github:prophen/motion-brief",
+          "title": "motion-brief",
+          "description": "AI-assisted creative studio that turns a rough campaign prompt into an editable brief, visual, narra",
+          "language": "TypeScript",
+          "date": "2026-09-14T18:21:32.000Z",
+          "url": "https://github.com/prophen/motion-brief"
+        },
+        {
+          "id": "github:prophen/prophen",
+          "title": "prophen",
+          "date": "2026-09-13T04:43:52.000Z",
+          "url": "https://github.com/prophen/prophen"
+        },
+        {
+          "id": "github:prophen/launchpad",
+          "title": "launchpad",
+          "description": "Launchpad is a real-time client portal for website launches, bringing onboarding, asset collection, ",
+          "language": "TypeScript",
+          "date": "2026-09-07T00:54:38.000Z",
+          "url": "https://github.com/prophen/launchpad"
+        },
+        {
+          "id": "github:prophen/ai-travel-agent",
+          "title": "ai-travel-agent",
+          "description": "AI Travel Agent",
+          "language": "CSS",
+          "date": "2026-01-30T04:12:40.000Z",
+          "url": "https://github.com/prophen/ai-travel-agent"
+        },
+        {
+          "id": "github:prophen/quizzical",
+          "title": "quizzical",
+          "description": "A quiz app built with React",
+          "language": "JavaScript",
+          "date": "2026-01-23T20:22:56.000Z",
+          "url": "https://github.com/prophen/quizzical"
+        },
+        {
+          "id": "github:prophen/golddigger",
+          "title": "golddigger",
+          "description": "Make mock gold buying transactions",
+          "language": "JavaScript",
+          "date": "2026-01-14T01:12:04.000Z",
+          "url": "https://github.com/prophen/golddigger"
+        },
+        {
+          "id": "github:prophen/movie-ai-app",
+          "title": "movie-ai-app",
+          "description": "Answer a few questions and get a movie recommendation",
+          "language": "JavaScript",
+          "date": "2026-01-11T19:48:46.000Z",
+          "url": "https://github.com/prophen/movie-ai-app"
+        },
+        {
+          "id": "github:prophen/learning-journal-blog",
+          "title": "learning-journal-blog",
+          "description": "A responsive website for a learning journal",
+          "language": "HTML",
+          "date": "2026-01-08T18:44:14.000Z",
+          "url": "https://github.com/prophen/learning-journal-blog"
+        },
+        {
+          "id": "github:prophen/restaurant-ordering-app",
+          "title": "restaurant-ordering-app",
+          "language": "CSS",
+          "date": "2026-01-03T21:15:30.000Z",
+          "url": "https://github.com/prophen/restaurant-ordering-app"
+        }
+      ],
+      "catalog": [
+        {
+          "id": "github:prophen/voice-memo",
+          "title": "voice-memo",
+          "language": "HTML",
+          "date": "2026-12-09T07:05:40.000Z",
+          "url": "https://github.com/prophen/voice-memo"
+        },
+        {
+          "id": "github:prophen/case-studies",
+          "title": "case-studies",
+          "description": "Source for work.nikema.dev — field notes and case studies on building in public.",
+          "language": "MDX",
+          "date": "2026-12-09T06:55:21.000Z",
+          "url": "https://github.com/prophen/case-studies"
+        },
+        {
+          "id": "github:prophen/hire-nikema",
+          "title": "hire-nikema",
+          "language": "TypeScript",
+          "date": "2026-12-09T02:04:58.000Z",
+          "url": "https://github.com/prophen/hire-nikema"
+        },
+        {
+          "id": "github:prophen/side-quest-studio",
+          "title": "side-quest-studio",
+          "description": "A cozy pixel-art studio where creative work becomes part of your world.",
+          "language": "JavaScript",
+          "date": "2026-12-03T06:59:26.000Z",
+          "url": "https://github.com/prophen/side-quest-studio"
+        },
+        {
+          "id": "github:prophen/dot-md",
+          "title": "dot-md",
+          "description": "Discoverable professional profiles for people and AI agents.",
+          "language": "TypeScript",
+          "date": "2026-11-22T03:03:02.000Z",
+          "url": "https://github.com/prophen/dot-md"
+        },
+        {
+          "id": "github:prophen/pastebot-remix",
+          "title": "pastebot-remix",
+          "language": "Swift",
+          "date": "2026-11-18T15:50:46.000Z",
+          "url": "https://github.com/prophen/pastebot-remix"
+        },
+        {
+          "id": "github:prophen/haunted-terminal",
+          "title": "haunted-terminal",
+          "language": "JavaScript",
+          "date": "2026-10-31T21:50:49.000Z",
+          "url": "https://github.com/prophen/haunted-terminal"
+        },
+        {
+          "id": "github:prophen/mega-s01e04-before-i-looked",
+          "title": "mega-s01e04-before-i-looked",
+          "language": "TypeScript",
+          "date": "2026-10-30T04:10:06.000Z",
+          "url": "https://github.com/prophen/mega-s01e04-before-i-looked"
+        },
+        {
+          "id": "github:prophen/mega-s01e03-what-it-shows",
+          "title": "mega-s01e03-what-it-shows",
+          "description": "MEGA S01E03: date-report triage, issue evidence, and signed support KB",
+          "language": "HTML",
+          "date": "2026-10-29T05:55:39.000Z",
+          "url": "https://github.com/prophen/mega-s01e03-what-it-shows"
+        },
+        {
+          "id": "github:prophen/talk-to-the-book",
+          "title": "talk-to-the-book",
+          "language": "TypeScript",
+          "date": "2026-10-26T06:01:48.000Z",
+          "url": "https://github.com/prophen/talk-to-the-book"
+        },
+        {
+          "id": "github:prophen/one-project-many-stories",
+          "title": "one-project-many-stories",
+          "description": "A local, source-preserving editorial workspace for turning one project into three audience-specific ",
+          "language": "TypeScript",
+          "date": "2026-10-19T04:58:07.000Z",
+          "url": "https://github.com/prophen/one-project-many-stories"
+        },
+        {
+          "id": "github:prophen/touch-grass-coach",
+          "title": "touch-grass-coach",
+          "description": "Log your screen time. Get roasted by an open-weight model. Go outside. Hacktoberfest Week 1 build.",
+          "language": "TypeScript",
+          "date": "2026-10-11T18:45:44.000Z",
+          "url": "https://github.com/prophen/touch-grass-coach"
+        },
+        {
+          "id": "github:prophen/clean-sweep",
+          "title": "clean-sweep",
+          "language": "TypeScript",
+          "date": "2026-10-08T06:44:31.000Z",
+          "url": "https://github.com/prophen/clean-sweep"
+        },
+        {
+          "id": "github:prophen/ship-it",
+          "title": "ship-it",
+          "description": "Ship It: a full-loop publisher agent for California Black Stories. Researches, verifies, drafts, que",
+          "language": "JavaScript",
+          "date": "2026-10-07T23:48:15.000Z",
+          "url": "https://github.com/prophen/ship-it"
+        },
+        {
+          "id": "github:prophen/fact-card-workflow",
+          "title": "fact-card-workflow",
+          "language": "TypeScript",
+          "date": "2026-10-04T21:58:30.000Z",
+          "url": "https://github.com/prophen/fact-card-workflow"
+        },
+        {
+          "id": "github:prophen/california-black-stories",
+          "title": "california-black-stories",
+          "description": "A Q&A agent that answers questions about Black history in California, grounded in a 150-story Sanity",
+          "language": "TypeScript",
+          "date": "2026-09-29T07:08:36.000Z",
+          "url": "https://github.com/prophen/california-black-stories"
+        },
+        {
+          "id": "github:prophen/bill-buster",
+          "title": "bill-buster",
+          "description": "Bill Buster: forward a bill, get competitor pricing research, approve an AI-drafted negotiation emai",
+          "language": "TypeScript",
+          "date": "2026-09-27T01:39:25.000Z",
+          "url": "https://github.com/prophen/bill-buster"
+        },
+        {
+          "id": "github:prophen/alibi",
+          "title": "alibi",
+          "description": "Alibi: a sandbox-based audit harness that runs agent-written code in a throwaway Solari sandbox and ",
+          "language": "TypeScript",
+          "date": "2026-09-20T19:11:02.000Z",
+          "url": "https://github.com/prophen/alibi"
+        },
+        {
+          "id": "github:prophen/nightly-micro-builds",
+          "title": "nightly-micro-builds",
+          "language": "Python",
+          "date": "2026-09-19T06:53:22.000Z",
+          "url": "https://github.com/prophen/nightly-micro-builds"
+        },
+        {
+          "id": "github:prophen/grounded-research-agent",
+          "title": "grounded-research-agent",
+          "description": "A grounded research agent built on SerpApi: plans searches, synthesizes cited answers.",
+          "language": "Python",
+          "date": "2026-09-15T18:31:15.000Z",
+          "url": "https://github.com/prophen/grounded-research-agent"
+        },
+        {
+          "id": "github:prophen/motion-brief",
+          "title": "motion-brief",
+          "description": "AI-assisted creative studio that turns a rough campaign prompt into an editable brief, visual, narra",
+          "language": "TypeScript",
+          "date": "2026-09-14T18:21:32.000Z",
+          "url": "https://github.com/prophen/motion-brief"
+        },
+        {
+          "id": "github:prophen/prophen",
+          "title": "prophen",
+          "date": "2026-09-13T04:43:52.000Z",
+          "url": "https://github.com/prophen/prophen"
+        },
+        {
+          "id": "github:prophen/social-content-agent",
+          "title": "social-content-agent",
+          "description": "Human-in-the-loop AI workflow for generating, reviewing, approving, and scheduling LinkedIn content ",
+          "language": "TypeScript",
+          "date": "2026-09-09T16:24:37.000Z",
+          "url": "https://github.com/prophen/social-content-agent"
+        },
+        {
+          "id": "github:prophen/launchpad",
+          "title": "launchpad",
+          "description": "Launchpad is a real-time client portal for website launches, bringing onboarding, asset collection, ",
+          "language": "TypeScript",
+          "date": "2026-09-07T00:54:38.000Z",
+          "url": "https://github.com/prophen/launchpad"
+        },
+        {
+          "id": "github:prophen/social-agent-day-1",
+          "title": "social-agent-day-1",
+          "language": "TypeScript",
+          "date": "2026-08-16T21:40:08.000Z",
+          "url": "https://github.com/prophen/social-agent-day-1"
+        },
+        {
+          "id": "github:prophen/ai-travel-agent",
+          "title": "ai-travel-agent",
+          "description": "AI Travel Agent",
+          "language": "CSS",
+          "date": "2026-01-30T04:12:40.000Z",
+          "url": "https://github.com/prophen/ai-travel-agent"
+        },
+        {
+          "id": "github:prophen/component-library",
+          "title": "component-library",
+          "description": "A collection of beautiful, reusable React components",
+          "language": "JavaScript",
+          "date": "2026-01-28T00:25:07.000Z",
+          "url": "https://github.com/prophen/component-library"
+        },
+        {
+          "id": "github:prophen/quizzical",
+          "title": "quizzical",
+          "description": "A quiz app built with React",
+          "language": "JavaScript",
+          "date": "2026-01-23T20:22:56.000Z",
+          "url": "https://github.com/prophen/quizzical"
+        },
+        {
+          "id": "github:prophen/react-business-card",
+          "title": "react-business-card",
+          "description": "React business card for Nikema Prophet",
+          "language": "JavaScript",
+          "date": "2026-01-18T18:10:58.000Z",
+          "url": "https://github.com/prophen/react-business-card"
+        },
+        {
+          "id": "github:prophen/golddigger",
+          "title": "golddigger",
+          "description": "Make mock gold buying transactions",
+          "language": "JavaScript",
+          "date": "2026-01-14T01:12:04.000Z",
+          "url": "https://github.com/prophen/golddigger"
+        },
+        {
+          "id": "github:prophen/movie-ai-app",
+          "title": "movie-ai-app",
+          "description": "Answer a few questions and get a movie recommendation",
+          "language": "JavaScript",
+          "date": "2026-01-11T19:48:46.000Z",
+          "url": "https://github.com/prophen/movie-ai-app"
+        },
+        {
+          "id": "github:prophen/movie-watchlist",
+          "title": "movie-watchlist",
+          "description": "Movie search and watchlist",
+          "language": "JavaScript",
+          "date": "2026-01-10T04:20:21.000Z",
+          "url": "https://github.com/prophen/movie-watchlist"
+        },
+        {
+          "id": "github:prophen/learning-journal-blog",
+          "title": "learning-journal-blog",
+          "description": "A responsive website for a learning journal",
+          "language": "HTML",
+          "date": "2026-01-08T18:44:14.000Z",
+          "url": "https://github.com/prophen/learning-journal-blog"
+        },
+        {
+          "id": "github:prophen/color-scheme-generator",
+          "title": "color-scheme-generator",
+          "description": "Pick a base color and submit to create different color schemes",
+          "language": "JavaScript",
+          "date": "2026-01-08T17:39:12.000Z",
+          "url": "https://github.com/prophen/color-scheme-generator"
+        },
+        {
+          "id": "github:prophen/restaurant-ordering-app",
+          "title": "restaurant-ordering-app",
+          "language": "CSS",
+          "date": "2026-01-03T21:15:30.000Z",
+          "url": "https://github.com/prophen/restaurant-ordering-app"
+        }
+      ],
+      "monthlyCounts": {
+        "2026-09": 374,
+        "2026-01": 100,
+        "2026-10": 206,
+        "2026-12": 64,
+        "2026-11": 164,
+        "2026-08": 52
+      },
+      "monthlyMeasure": "commits",
+      "coverage": {
+        "count": 35,
+        "oldest": "2026-01-03T21:15:30.000Z",
+        "newest": "2026-12-09T07:05:40.000Z",
+        "truncated": false,
+        "completeness": "complete",
+        "scope": "owned public non-fork repositories with your default-branch commits in the requested period",
+        "method": "github-paginated",
+        "periodStart": "2026-01-01T00:00:00.000Z",
+        "periodEnd": "2026-12-09T08:49:00.248Z",
+        "highlightsTruncated": true,
+        "note": "Collection complete for owned public non-fork repositories with your default-branch commits in the requested period. All repository and commit pages were read. Private repositories, organization-owned repositories, other branches, and the contribution calendar are outside this scope. Counts include every collected item; up to 20 highlights spread across the collected period are saved."
+      },
+      "commits": {
+        "count": 960,
+        "reposChecked": 36,
+        "reposFailed": 0,
+        "truncated": false
+      }
+    },
+    {
+      "source": "substack",
+      "status": "ok",
+      "items": [
+        {
+          "id": "substack:2ed37835d811",
+          "title": "November Update",
+          "date": "2026-11-29T05:27:29.875Z",
+          "url": "https://nikema.substack.com/p/november-update",
+          "description": "Spoiler: I’m still looking for my next role"
+        },
+        {
+          "id": "substack:5b1405a7b50d",
+          "title": "My ask was answered!",
+          "date": "2026-10-25T16:45:44.933Z",
+          "url": "https://nikema.substack.com/p/my-ask-was-answered"
+        },
+        {
+          "id": "substack:d6fc1ef09482",
+          "title": "October Updates + An Ask",
+          "date": "2026-10-25T06:02:56.067Z",
+          "url": "https://nikema.substack.com/p/october-updates-an-ask",
+          "description": "Here’s what I’ve been up to lately"
+        },
+        {
+          "id": "substack:2f7a6b54787f",
+          "title": "Update on my internship",
+          "date": "2026-09-23T18:28:48.664Z",
+          "url": "https://nikema.substack.com/p/update-on-my-internship",
+          "description": "I decided to pass"
+        },
+        {
+          "id": "substack:6be2ca188563",
+          "title": "Day one at DeepSpace",
+          "date": "2026-09-22T07:01:36.089Z",
+          "url": "https://nikema.substack.com/p/day-one-at-deepspace",
+          "description": "I can’t wait to start building"
+        },
+        {
+          "id": "substack:1e748c184977",
+          "title": "Just (re)start — again",
+          "date": "2026-09-11T02:43:37.655Z",
+          "url": "https://nikema.substack.com/p/just-restart-again",
+          "description": "The newsletter is changing because I have."
+        }
+      ],
+      "monthlyCounts": {
+        "2026-11": 1,
+        "2026-10": 2,
+        "2026-09": 3
+      },
+      "monthlyMeasure": "items",
+      "coverage": {
+        "count": 6,
+        "oldest": "2026-09-11T02:43:37.655Z",
+        "newest": "2026-11-29T05:27:29.875Z",
+        "truncated": false,
+        "completeness": "complete",
+        "scope": "publicly listed Substack posts in the requested period",
+        "method": "substack-archive",
+        "periodStart": "2026-01-01T00:00:00.000Z",
+        "periodEnd": "2026-12-09T08:48:55.945Z",
+        "highlightsTruncated": false,
+        "note": "Collection complete for publicly listed Substack posts in the requested period. The public archive was exhausted. Only public metadata is used; no paywalled body is read. Counts include every collected item; up to 20 highlights spread across the collected period are saved."
+      }
+    },
+    {
+      "source": "youtube",
+      "status": "ok",
+      "items": [
+        {
+          "id": "youtube:Rqa5wM2QVRs",
+          "title": "Thoughtjar Demo | Turn Voice Memos into Something Useful",
+          "date": "2026-12-08T18:54:31.000Z",
+          "url": "https://www.youtube.com/watch?v=Rqa5wM2QVRs"
+        },
+        {
+          "id": "youtube:SKtK-VdL9cM",
+          "title": "Talk to Your Voice Memos with Pip | Thoughtjar Demo",
+          "date": "2026-12-08T18:45:02.000Z",
+          "url": "https://www.youtube.com/watch?v=SKtK-VdL9cM"
+        },
+        {
+          "id": "youtube:aciY87FQbxQ",
+          "title": "My Year of More Shipped Work | Five Apps Built While Unemployed",
+          "date": "2026-11-28T23:38:14.000Z",
+          "url": "https://www.youtube.com/watch?v=aciY87FQbxQ"
+        },
+        {
+          "id": "youtube:4k2kMZN77UI",
+          "title": "Clipboard Remix: Clipboard History for Mac (Click to Paste Text & Screenshots)",
+          "date": "2026-11-18T17:55:28.000Z",
+          "url": "https://www.youtube.com/watch?v=4k2kMZN77UI"
+        },
+        {
+          "id": "youtube:3cJb13e2ndU",
+          "title": "One file for people and AI agents: a person.md at your own URL",
+          "date": "2026-11-14T23:29:19.000Z",
+          "url": "https://www.youtube.com/watch?v=3cJb13e2ndU"
+        },
+        {
+          "id": "youtube:K-CVyUl0Pvk",
+          "title": "Haunted Terminal: an AI ghost story that writes and narrates itself (Gemma 4 + ElevenLabs)",
+          "date": "2026-10-31T21:05:29.000Z",
+          "url": "https://www.youtube.com/watch?v=K-CVyUl0Pvk"
+        },
+        {
+          "id": "youtube:SUf2oJdjbjY",
+          "title": "Talk to the Book: Dictate a Memory, Hear Your First Draft (Gemma 4 + ElevenLabs)",
+          "date": "2026-10-26T06:37:40.000Z",
+          "url": "https://www.youtube.com/watch?v=SUf2oJdjbjY"
+        },
+        {
+          "id": "youtube:qKRQhKB3e9s",
+          "title": "One Project, Many Stories | AI Project Storytelling with Gemma",
+          "date": "2026-10-19T06:06:56.000Z",
+          "url": "https://www.youtube.com/watch?v=qKRQhKB3e9s"
+        },
+        {
+          "id": "youtube:aPkAPw76DIw",
+          "title": "Touch Grass Coach Demo 🌱 Turn Screen Time Into Outdoor Time",
+          "date": "2026-10-11T05:34:49.000Z",
+          "url": "https://www.youtube.com/watch?v=aPkAPw76DIw"
+        },
+        {
+          "id": "youtube:CklqOhinJwI",
+          "title": "Clean Sweep: Turn Chores Into a Sport | Hackathon Demo",
+          "date": "2026-10-08T14:54:39.000Z",
+          "url": "https://www.youtube.com/watch?v=CklqOhinJwI"
+        },
+        {
+          "id": "youtube:QsFOV1ztOFw",
+          "title": "Clean Sweep: Turn Chores Into a Sport | Hackathon Demo",
+          "date": "2026-10-08T07:50:06.000Z",
+          "url": "https://www.youtube.com/watch?v=QsFOV1ztOFw"
+        },
+        {
+          "id": "youtube:Sa18wrSdgQQ",
+          "title": "A Human Approval Gate for AI-Generated History Fact Cards",
+          "date": "2026-10-04T20:36:21.000Z",
+          "url": "https://www.youtube.com/watch?v=Sa18wrSdgQQ"
+        },
+        {
+          "id": "youtube:hYWFyAtU46I",
+          "title": "Ask California Black Stories: a Q&A agent that refuses to guess",
+          "date": "2026-09-29T06:45:21.000Z",
+          "url": "https://www.youtube.com/watch?v=hYWFyAtU46I"
+        },
+        {
+          "id": "youtube:NZQlbT3v-ag",
+          "title": "Exa Gives You Evidence, Not Verdicts | AI Fact-Checking Demo",
+          "date": "2026-09-27T00:59:52.000Z",
+          "url": "https://www.youtube.com/watch?v=NZQlbT3v-ag"
+        },
+        {
+          "id": "youtube:jZWoIH1JpZU",
+          "title": "Bill Buster: Paste a Bill, Pay Less (Convex All Gas Hackathon)",
+          "date": "2026-09-22T03:44:00.000Z",
+          "url": "https://www.youtube.com/watch?v=jZWoIH1JpZU"
+        },
+        {
+          "id": "youtube:EFeR-W4iiL4",
+          "title": "MotionBrief Walkthrough",
+          "date": "2026-09-14T04:34:03.000Z",
+          "url": "https://www.youtube.com/watch?v=EFeR-W4iiL4"
+        },
+        {
+          "id": "youtube:HWN_2BmjthY",
+          "title": "Building a Human-in-the-Loop AI Content Workflow | Next.js, OpenAI & Supabase",
+          "date": "2026-09-07T16:52:50.000Z",
+          "url": "https://www.youtube.com/watch?v=HWN_2BmjthY"
+        }
+      ],
+      "monthlyCounts": {
+        "2026-12": 2,
+        "2026-11": 3,
+        "2026-10": 7,
+        "2026-09": 5
+      },
+      "monthlyMeasure": "items",
+      "coverage": {
+        "count": 17,
+        "oldest": "2026-09-07T16:52:50.000Z",
+        "newest": "2026-12-08T18:54:31.000Z",
+        "truncated": false,
+        "completeness": "complete",
+        "scope": "public videos in the channel uploads playlist in the requested period",
+        "method": "youtube-uploads-api",
+        "periodStart": "2026-01-01T00:00:00.000Z",
+        "periodEnd": "2026-12-09T08:48:56.044Z",
+        "highlightsTruncated": false,
+        "note": "Collection complete for public videos in the channel uploads playlist in the requested period. All uploads pages were read using video publication dates. Counts include every collected item; up to 20 highlights spread across the collected period are saved."
+      }
+    }
+  ]
+}

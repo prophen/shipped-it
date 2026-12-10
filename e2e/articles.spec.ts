@@ -1,0 +1,33 @@
+import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+const cover = '/fonts/not-an-image.png'
+test('article cards show publication, real cover and subtitle, keep selection working and fall back when artwork fails', async ({ page }) => {
+  await page.route('**/api/site-preview**', route => route.fulfill({ json: { kind:'none' } }))
+  await page.route('**/api/article-preview**', route => route.fulfill({ json: { publication:'Letters from the workshop', description:'Public article preview.', imageUrl:cover } }))
+  await page.route('**/fonts/not-an-image.png', route => route.fulfill({ status:404 }))
+  await page.goto('/r/sample-2026')
+  await page.getByRole('button', { name:'Step 2: Crate' }).click()
+  await page.getByRole('button', { name:/Posts 6/ }).click()
+  const card=page.locator('.crate-substack').first()
+  await expect(card.locator('.article-byline')).toContainText('Letters from the workshop')
+  await expect(card.locator('.article-cover')).toHaveCount(0)
+  await expect(card.locator('h3 a')).toBeVisible()
+  await expect(card.locator('.article-excerpt')).toBeVisible()
+  await expect(card.getByRole('button', { name:/tape:/ })).toBeVisible()
+  await page.setViewportSize({width:390,height:844})
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false)
+  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([])
+})
+test('article cover renders in the crate and playback', async ({page})=>{
+  await page.route('**/api/site-preview**', route=>route.fulfill({json:{kind:'none'}}))
+  await page.route('**/api/article-preview**', route=>route.fulfill({json:{publication:'Workshop letters',imageUrl:'/article-cover-test.svg'}}))
+  await page.route('**/article-cover-test.svg',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="338"><rect width="600" height="338" fill="#c8d1da"/></svg>'}))
+  await page.goto('/r/sample-2026')
+  await page.getByRole('button',{name:'Step 2: Crate'}).click()
+  await page.getByRole('button',{name:/Posts 6/}).click()
+  await expect(page.locator('.crate-substack .article-cover').first()).toBeVisible()
+  const title=await page.locator('.crate-substack.on-tape h3 a').first().innerText()
+  await page.getByRole('button',{name:'Step 3: Play'}).click()
+  await page.getByRole('button',{name:new RegExp('Journey: Track .*'+title.split(/\s*\(opens/)[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))}).click()
+  await expect(page.locator('.side-art .prepared-image')).toBeVisible()
+})

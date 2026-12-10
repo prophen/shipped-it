@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "jsx": "react-jsx", "resolveJsonModule": true, "lib": ["ES2023", "DOM"], "module": "ESNext", "moduleResolution": "bundler",
+    "types": ["node"], "strict": true, "skipLibCheck": true, "noEmit": true,
+    "allowImportingTsExtensions": true, "verbatimModuleSyntax": true
+  },
+  "include": ["netlify/**/*.ts", "tests/**/*.ts", "src/lib/types.ts"]
+}
