@@ -3,7 +3,7 @@ import type { TouchEvent } from 'react'
 import type { GenerateResult, Rewind as RewindData } from '../lib/types'
 import { getRewind } from '../lib/api'
 import { cardStats, coverageLabel } from '../lib/story'
-import { allHighlights, defaultFavorites, journeyLink, MAX_FAVORITES, readFavorites, selectionOrigin, sourceNames, tapeTracks } from '../lib/journey'
+import { allHighlights, defaultFavorites, journeyLink, MAX_FAVORITES, readFavorites, selectionOrigin, shareImagePath, sourceNames, tapeTracks } from '../lib/journey'
 import Crate from '../components/Crate'
 import ArtworkPreloader from '../components/ArtworkPreloader'
 import Tape from '../components/Tape'
@@ -114,8 +114,8 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
           {index === PLAY && <>
             <Journey key={trackIds.join('|')} rewind={rewind} selected={trackIds} />
             <VideoExport key={`video:${trackIds.join('|')}`} rewind={rewind} selected={trackIds} />
-            <section className="share-actions" aria-label="Share this rewind"><h2>Share the tape</h2><p className="fine">The link keeps these {tracks.length} tracks. It can’t edit or delete the rewind.</p><div className="actions"><button onClick={() => void copy(link, 'Rewind link copied.')}>Copy share link</button><a className="button secondary" href={`/og/${rewind.slug}.png`} target="_blank" rel="noreferrer">Open share image</a><a href="/">Make your own rewind</a></div><input aria-label="Share link" readOnly value={link} onFocus={e => e.target.select()} /></section>
-            <h2 className="share-card-heading">Share image</h2><p className="fine">What link previews show: your totals, not your tracks.</p><ScaledShareCard rewind={rewind} />
+            <section className="share-actions" aria-label="Share this rewind"><h2>Share the tape</h2><p className="fine">The link keeps these {tracks.length} tracks. It can’t edit or delete the rewind.</p><div className="actions"><button onClick={() => void copy(link, 'Rewind link copied.')}>Copy share link</button><a className="button secondary" href={shareImagePath(rewind.slug, trackIds)} target="_blank" rel="noreferrer">Open share image</a><a href="/">Make your own rewind</a></div><input aria-label="Share link" readOnly value={link} onFocus={e => e.target.select()} /></section>
+            <h2 className="share-card-heading">Share image</h2><p className="fine">{tracks.length ? 'What people see when you paste your share link: these tracks, with your totals underneath.' : 'What people see when you paste your share link. Add tracks and they appear here.'}</p><ScaledShareCard rewind={rewind} tracks={tracks} />
           </>}
         </div>
       </div>

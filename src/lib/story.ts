@@ -55,3 +55,10 @@ export function sourceState(s: SourceFacts): { label: string; ok: boolean } {
   if (s.coverage.completeness === 'complete') return { label: 'Checked', ok: true }
   return { label: 'Partial', ok: false }
 }
+
+/** The server draws with the bundled Latin fonts only. Drop emoji and other characters they lack; if that guts the title, say what it is instead. */
+export function printableTitle(track: { title: string; source: Source }): string {
+  const letters = (value: string) => (value.match(/[\p{L}\p{N}]/gu) ?? []).length
+  const clean = track.title.normalize('NFC').replace(/[^\u0020-\u007e\u00a0-\u024f\u1e00-\u1e9f\u2010-\u2014\u2018-\u201e\u2022\u2026\u20ac\u2122]/gu, ' ').replace(/\s+/g, ' ').trim()
+  return letters(clean) && letters(clean) >= letters(track.title) * 0.6 ? clean : `A ${{ github: 'GitHub repo', substack: 'Substack post', youtube: 'YouTube video' }[track.source]}`
+}

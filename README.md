@@ -174,6 +174,8 @@ Keep `--context branch-deploy`. Without it Netlify publishes the site but does n
 
 The pinned sample uses real public metadata and needs no database query, source fetch, or AI call. The React share card and server PNG use the same component, fonts, facts and scope labels. Satori produces SVG and Resvg WebAssembly renders PNG without platform-specific binaries. Story HTML includes escaped social metadata before JavaScript runs.
 
+A link with chosen tracks (`?pick=…`) previews as that tape: its track list, with the year's totals on one line. A bare link keeps the totals card. The server's fonts cover Latin text, so emoji are dropped from track titles there, and a title it cannot draw becomes “A GitHub repo” or similar.
+
 ## Delete a rewind
 
 `/delete` asks for the one-time token and an explicit irreversible-deletion acknowledgment. `POST /api/delete` accepts only `{ "token": "<43-character private token>" }` in JSON, with a 4 KB cap and a platform burst limit of 20 requests/minute per IP/domain. Tokens stay out of URLs and browser storage. The database compares SHA-256 hashes, atomically removes the matching snapshot, and clears its source cache. A wrong or already-used token returns 403; malformed or missing tokens return 400. Saved rewinds have no automatic expiration. Public source material and third-party copies are unaffected.

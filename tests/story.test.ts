@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { cardStats, coverageLabel, sourceState } from '../src/lib/story.ts'
-import { defaultFavorites, MAX_FAVORITES, tapeTracks } from '../src/lib/journey.ts'
+import { cardStats, coverageLabel, printableTitle, sourceState } from '../src/lib/story.ts'
+import { defaultFavorites, journeyLink, MAX_FAVORITES, sharedPicks, tapeTracks } from '../src/lib/journey.ts'
 import { ShareCard } from '../src/components/ShareCard.tsx'
 import { sampleRewind, publicRewind } from '../netlify/lib/publicRewind.ts'
 import { storyHtml } from '../netlify/lib/storyHtml.ts'
@@ -65,4 +65,30 @@ test('Mixtape share card stays honest for long names, sparse and failed sources'
   const png = Buffer.from(await renderOg(sparse))
   assert.equal(png.readUInt32BE(16), 1200)
   assert.equal(png.readUInt32BE(20), 630)
+})
+test('a link with chosen tracks previews that tape; a bare or invalid one keeps the totals', async () => {
+  const sample = sampleRewind(), picks = defaultFavorites(sample).slice(0, 3), tracks = tapeTracks(sample, picks)
+  const search = new URL(journeyLink('https://example.test', sample.slug, picks)).search
+  assert.deepEqual(sharedPicks(sample, search), picks)
+  for (const none of ['', '?pick=', '?pick=github:someone/else']) assert.deepEqual(sharedPicks(sample, none), [])
+  const template = '<html><head><title>App</title></head><body></body></html>'
+  const html = storyHtml(template, sample, 'https://example.test', picks)
+  const meta = (name: string) => html.match(new RegExp(`"${name}" content="([^"]*)"`))?.[1].replaceAll('&amp;', '&')
+  assert.deepEqual(sharedPicks(sample, new URL(meta('og:image')!).search), picks)
+  assert.equal(meta('twitter:image'), meta('og:image'))
+  assert.deepEqual(sharedPicks(sample, new URL(meta('og:url')!).search), picks, 'sites that re-read og:url get the same tape')
+  assert.ok(meta('og:description')!.startsWith('3 tracks: ') && meta('og:description')!.includes(tracks[0].title))
+  assert.ok(html.includes('rel="canonical" href="https://example.test/r/sample-2026"'))
+  assert.ok(storyHtml(template, sample, 'https://example.test').includes('"og:image" content="https://example.test/og/sample-2026.png"'))
+  const card = renderToStaticMarkup(ShareCard({ rewind: sample, tracks }))
+  for (const text of [...tracks.map(t => t.title), '960', 'SAMPLE', 'Jan 1 – Dec 9, 2026. Public sources only']) assert.ok(card.includes(text), text)
+  const chosen = await renderOg(sample, picks), totals = await renderOg(sample)
+  assert.notDeepEqual(chosen, totals)
+  assert.ok(chosen.length < 600_000, 'small enough for chat apps that skip large previews')
+})
+test('track titles the server fonts cannot draw are simplified, never shown as empty boxes', () => {
+  assert.equal(printableTitle({ title: 'Touch Grass 🌱 Outdoors', source: 'youtube' }), 'Touch Grass Outdoors')
+  assert.equal(printableTitle({ title: 'Crème brûlée — “naïve”', source: 'substack' }), 'Crème brûlée — “naïve”')
+  assert.equal(printableTitle({ title: '日本語のタイトル v2', source: 'github' }), 'A GitHub repo')
+  assert.equal(printableTitle({ title: '🚀🚀', source: 'substack' }), 'A Substack post')
 })
