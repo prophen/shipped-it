@@ -31,6 +31,7 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
   const [error, setError] = useState('')
   const [slow, setSlow] = useState(false)
   const [status, setStatus] = useState('')
+  const [copied, setCopied] = useState<{ value: string } | null>(null)
   const [tokenSaved, setTokenSaved] = useState(false)
   const [favorites, setFavorites] = useState<string[] | null>(null)
   const selected = favorites ?? (rewind ? readFavorites(rewind, window.location.search) : [])
@@ -64,9 +65,14 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
     if (rewind) window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [rewind])
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(null), 3000)
+    return () => clearTimeout(timer)
+  }, [copied])
   async function copy(value: string, label: string) {
-    try { await navigator.clipboard.writeText(value); setStatus(label) }
-    catch { setStatus('Copy is unavailable here. Select and copy the link or token below.') }
+    try { await navigator.clipboard.writeText(value); setCopied({ value }); setStatus(label) }
+    catch { setCopied(null); setStatus('Copy is unavailable here. Select and copy the link or token below.') }
   }
   function swipe(event: TouchEvent) {
     if (!touch.current) return
@@ -125,7 +131,7 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
             <Journey key={trackIds.join('|')} rewind={rewind} selected={trackIds} personal={personal} wordsFromLink={wordsFromLink} />
             <LinerNotes tracks={tracks} personal={personal} onChange={notes => change({ notes })} />
             <VideoExport key={`video:${trackIds.join('|')}`} rewind={rewind} selected={trackIds} personal={personal} />
-            <section className="share-actions" aria-label="Share this rewind"><h2>Share the tape</h2><p className="fine">The link keeps these {tracks.length} tracks, your design and your notes. It can’t edit or delete the rewind.</p><div className="actions"><button onClick={() => void copy(link, 'Rewind link copied.')}>Copy share link</button><a className="button secondary" href={shareImagePath(rewind.slug, trackIds, personal)} target="_blank" rel="noreferrer">Open share image</a><a href="/">Make your own rewind</a></div><input aria-label="Share link" readOnly value={link} onFocus={e => e.target.select()} /></section>
+            <section className="share-actions" aria-label="Share this rewind"><h2>Share the tape</h2><p className="fine">The link keeps these {tracks.length} tracks, your design and your notes. It can’t edit or delete the rewind.</p><div className="actions"><button onClick={() => void copy(link, 'Rewind link copied.')}>{copied?.value === link ? 'Link copied!' : 'Copy share link'}</button><a className="button secondary" href={shareImagePath(rewind.slug, trackIds, personal)} target="_blank" rel="noreferrer">Open share image</a><a href="/">Make your own rewind</a></div><input aria-label="Share link" readOnly value={link} onFocus={e => e.target.select()} /></section>
             <h2 className="share-card-heading">Share image</h2><p className="fine">{tracks.length ? 'What people see when you paste your share link: these tracks, with your totals underneath.' : 'What people see when you paste your share link. Add tracks and they appear here.'}</p><ScaledShareCard rewind={rewind} tracks={tracks} look={personal} />
           </>}
         </div>
@@ -134,6 +140,6 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
     </div>
     <p role="status" aria-live="polite" className="copy-status">{status}</p>
     <footer className="player-controls"><button className="secondary" disabled={index === 0} onClick={() => setIndex(i => i - 1)}>← Back</button><span>{index + 1} / {steps.length}</span><button onClick={() => setIndex(index === PLAY ? 0 : index + 1)}>{index === PLAY ? 'Start over ↺' : `${steps[index + 1].name} →`}</button></footer>
-    <p className="fine player-disclosure">{rewind.sample ? 'Sample snapshot from real public sources.' : rewind.status === 'fallback' ? 'AI is paused right now — this recap is built directly from your public data.' : 'AI-edited copy. Every count comes from the collected facts.'} Anyone with this link can view it. <a href="/privacy">Privacy</a> · <a href="/delete">Delete with your token</a></p>
+    <p className="fine player-disclosure">{rewind.sample ? 'Sample snapshot from real public sources.' : rewind.status === 'fallback' ? 'This recap is built directly from your public data.' : 'AI-edited copy. Every count comes from the collected facts.'} Anyone with this link can view it. <a href="/privacy">Privacy</a> · <a href="/delete">Delete with your token</a></p>
   </main>
 }

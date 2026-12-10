@@ -1,6 +1,6 @@
 import { afterEach, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { editorialOptions, gatewayConfigured, validateNarrative, writeNarrative } from '../netlify/lib/narrative.ts'
+import { editorialOptions, openaiConfigured, validateNarrative, writeNarrative } from '../netlify/lib/narrative.ts'
 import { fallback } from '../netlify/lib/fallback.ts'
 import type { FactSheet } from '../src/lib/types.ts'
 
@@ -12,14 +12,15 @@ function validDraft() {
   const options = editorialOptions(facts)
   return { headline: options.headlines[2], cardLine: options.cardLines[1], screens: options.screens.map(s => ({ source: s.source, line: s.lines[1] })), sourceIds: options.sourceIds }
 }
-const envNames = ['NETLIFY_AI_GATEWAY_KEY', 'NETLIFY_AI_GATEWAY_URL', 'OPENAI_API_KEY', 'OPENAI_BASE_URL', 'AI_MODEL', 'AI_FORCE_FALLBACK'] as const
+const envNames = ['SHIPPED_IT_OPENAI_API_KEY', 'NETLIFY_AI_GATEWAY_KEY', 'NETLIFY_AI_GATEWAY_URL', 'OPENAI_API_KEY', 'OPENAI_BASE_URL', 'AI_MODEL', 'AI_FORCE_FALLBACK'] as const
 const initialEnv = Object.fromEntries(envNames.map(key => [key, process.env[key]]))
 const originalFetch = globalThis.fetch
 afterEach(() => {
   globalThis.fetch = originalFetch
   for (const key of envNames) { if (initialEnv[key] === undefined) delete process.env[key]; else process.env[key] = initialEnv[key] }
 })
-function configureGateway() {
+function configureOpenAI() {
+  process.env.SHIPPED_IT_OPENAI_API_KEY = 'direct-test-only'
   process.env.NETLIFY_AI_GATEWAY_KEY = 'test-only'
   process.env.NETLIFY_AI_GATEWAY_URL = 'https://gateway.example.test'
   process.env.OPENAI_API_KEY = 'test-only'
@@ -46,12 +47,13 @@ test('rejects fabricated numbers, titles, references, extra properties, duplicat
     { ...validDraft(), screens: [...validDraft().screens, ...validDraft().screens] },
   ]) assert.throws(() => validateNarrative(bad, facts))
 })
-test('official SDK uses injected gateway URL, strict schema and a bounded output', async () => {
-  configureGateway()
+test('official SDK ignores injected gateway URL and uses direct OpenAI, strict schema and a bounded output', async () => {
+  configureOpenAI()
   let calls = 0
   globalThis.fetch = async (url, init) => {
     calls++
-    assert.ok(String(url).startsWith('https://gateway.example.test/openai/v1/'))
+    assert.equal(String(url), 'https://api.openai.com/v1/chat/completions')
+    assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer direct-test-only')
     const body = JSON.parse(String(init?.body))
     assert.equal(body.model, 'gpt-4o-mini')
     assert.equal(body.max_completion_tokens, 1200)
@@ -64,21 +66,21 @@ test('official SDK uses injected gateway URL, strict schema and a bounded output
   assert.equal(result.model, 'gpt-4o-mini')
   assert.equal(calls, 1)
 })
-test('missing gateway, direct-provider configuration, forced fallback and unsupported model make no API calls', async () => {
-  configureGateway()
+test('missing direct key, forced fallback and unsupported model make no API calls', async () => {
+  configureOpenAI()
   globalThis.fetch = async () => { throw new Error('Must not call network') }
-  process.env.OPENAI_BASE_URL = 'https://api.openai.com/v1'
-  assert.equal(gatewayConfigured(), false)
+  delete process.env.SHIPPED_IT_OPENAI_API_KEY
+  assert.equal(openaiConfigured(), false)
   assert.equal((await writeNarrative(facts)).status, 'fallback')
-  configureGateway(); process.env.AI_FORCE_FALLBACK = 'true'
+  configureOpenAI(); process.env.AI_FORCE_FALLBACK = 'true'
   assert.equal((await writeNarrative(facts)).status, 'fallback')
-  configureGateway(); process.env.AI_MODEL = 'unbudgeted-large-model'
+  configureOpenAI(); process.env.AI_MODEL = 'unbudgeted-large-model'
   assert.equal((await writeNarrative(facts)).status, 'fallback')
-  configureGateway(); delete process.env.NETLIFY_AI_GATEWAY_KEY
+  configureOpenAI(); process.env.SHIPPED_IT_OPENAI_API_KEY = '   '
   assert.equal((await writeNarrative(facts)).status, 'fallback')
 })
 test('quota, malformed JSON, refusal, truncation, invented prose and timeout all fall back without SDK retries', async () => {
-  configureGateway()
+  configureOpenAI()
   const responses = [
     () => Response.json({ error: { message: 'Quota exceeded' } }, { status: 429 }),
     () => completion('{'),

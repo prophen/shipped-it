@@ -55,20 +55,24 @@ function responseSchema(options: EditorialOptions) {
     }, required: ['headline', 'cardLine', 'screens', 'sourceIds'],
   }
 }
-export function gatewayConfigured(): boolean {
-  try {
-    return !!process.env.NETLIFY_AI_GATEWAY_KEY && !!process.env.OPENAI_API_KEY &&
-      new URL(process.env.OPENAI_BASE_URL!).origin === new URL(process.env.NETLIFY_AI_GATEWAY_URL!).origin
-  } catch { return false }
+export function openaiConfigured(): boolean {
+  return !!process.env.SHIPPED_IT_OPENAI_API_KEY?.trim()
 }
 export async function writeNarrative(facts: FactSheet): Promise<NarrativeResult> {
   const deterministic: NarrativeResult = { narrative: fallback(facts), status: 'fallback', model: null }
-  if (process.env.AI_FORCE_FALLBACK === 'true' || !gatewayConfigured()) return deterministic
+  if (process.env.AI_FORCE_FALLBACK === 'true' || !openaiConfigured()) return deterministic
   const model = process.env.AI_MODEL || 'gpt-4o-mini'
   if (!['gpt-4o-mini', 'gpt-5-nano'].includes(model)) return deterministic
   try {
     const options = editorialOptions(facts)
-    const client = new OpenAI()
+    // Explicit configuration prevents Netlify-injected Gateway credentials or URL
+    // from changing the provider or billing account.
+    const client = new OpenAI({
+      apiKey: process.env.SHIPPED_IT_OPENAI_API_KEY!.trim(),
+      baseURL: 'https://api.openai.com/v1',
+      organization: null,
+      project: null,
+    })
     const completion = await client.chat.completions.create({
       model, max_completion_tokens: 1200,
       response_format: { type: 'json_schema', json_schema: { name: 'rewind_editorial', strict: true, schema: responseSchema(options) } },
