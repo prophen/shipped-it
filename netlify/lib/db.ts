@@ -3,17 +3,19 @@ import { getDatabase } from '@netlify/database'
 import { createHash, randomBytes } from 'node:crypto'
 import type { NarrativeResult } from './narrative.ts'
 import type { ArchiveImport, FactSheet, GenerateInput, Rewind, Sources } from '../../src/lib/types.ts'
+import { sourceName, UNNAMED } from '../../src/lib/names.ts'
 let client: ReturnType<typeof getDatabase> | undefined
 export function database() { return client ??= getDatabase() }
 export async function closeDatabase() { if (client) { await client.pool.end(); client = undefined } }
 export function fingerprint(sources: Sources, year: number, imports: ArchiveImport[] = []): string {
   return createHash('sha256').update(JSON.stringify({ version: COLLECTION_VERSION, imports, year, github: sources.github ?? '', substack: sources.substack ?? '', youtube: sources.youtube ?? '' })).digest('hex')
 }
+export function tapeName(input: GenerateInput): string { return input.displayName ?? sourceName(input.sources) }
 export function hashToken(token: string): string { return createHash('sha256').update(token).digest('hex') }
 export async function saveRewind(input: GenerateInput, factSheet: FactSheet, result: NarrativeResult, lease: string) {
   const slug = randomBytes(12).toString('base64url')
   const deleteToken = randomBytes(32).toString('base64url')
-  const displayName = input.displayName ?? input.sources.github ?? 'Your public year'
+  const displayName = tapeName(input)
   const db = database()
   const inserted = await db.sql`INSERT INTO rewinds (slug, year, display_name, sources, source_fingerprint, fact_sheet, narrative, model, status, delete_token_hash)
     SELECT ${slug}, ${factSheet.year}, ${displayName}, ${JSON.stringify(input.sources)}::jsonb,
@@ -28,7 +30,10 @@ export async function saveRewind(input: GenerateInput, factSheet: FactSheet, res
 export async function readRewind(slug: string): Promise<Rewind | null> {
   const rows = await database().sql<Rewind>`SELECT slug, year, display_name AS "displayName", sources,
     fact_sheet AS "factSheet", narrative, model, status, created_at AS "createdAt" FROM rewinds WHERE slug = ${slug}`
-  return rows[0] ?? null
+  const rewind = rows[0]
+  // Tapes saved before every source could supply a name.
+  if (rewind?.displayName === UNNAMED) rewind.displayName = sourceName(rewind.sources)
+  return rewind ?? null
 }
 export async function readSourceCache(key: string): Promise<FactSheet | null> {
   const rows = await database().sql<{ payload: FactSheet }>`SELECT payload FROM source_cache WHERE fingerprint = ${key} AND expires_at > now()`
@@ -41,9 +46,10 @@ export async function writeSourceCache(key: string, facts: FactSheet): Promise<v
     ON CONFLICT (fingerprint) DO UPDATE SET payload = EXCLUDED.payload, fetched_at = now(), expires_at = EXCLUDED.expires_at`
 }
 
-export async function findReusableRewind(key: string): Promise<Rewind | null> {
+/** Only a tape with the same name is reused, so a new Display name is never ignored and nobody is handed someone else's label. */
+export async function findReusableRewind(key: string, displayName: string): Promise<Rewind | null> {
   const rows = await database().sql<{ slug: string }>`SELECT slug FROM rewinds
-    WHERE source_fingerprint = ${key} AND created_at > now() - interval '24 hours'
+    WHERE source_fingerprint = ${key} AND display_name = ${displayName} AND created_at > now() - interval '24 hours'
       AND ((status = 'ready' AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(fact_sheet->'sources') AS s
         WHERE COALESCE(s->'coverage'->>'completeness', 'partial') NOT IN ('complete', 'imported') OR s->>'status' <> 'ok'))
         OR created_at > now() - interval '5 minutes')

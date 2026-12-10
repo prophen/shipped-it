@@ -2,13 +2,9 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { generate } from '../lib/api'
 import RecordingTape from '../components/RecordingTape'
+import { sourceName } from '../lib/names'
 import { parseArchiveFile } from '../lib/importFile'
 import type { ArchiveImport, GenerateResult, Source } from '../lib/types'
-/** What the visitor typed, shortened to something you would write on a label. The saved name comes from the server. */
-function labelName(input: Record<string, string>) {
-  const typed = input.displayName ?? input.github ?? input.substack ?? input.youtube ?? ''
-  return typed.trim().replace(/^https?:\/\//, '').replace(/^(www\.)?(github|youtube)\.com\//, '').replace(/^@|\/+$/g, '') || 'Your public year'
-}
 export default function Home({ onGenerated }: { onGenerated: (result: GenerateResult) => void }) {
   const [imports, setImports] = useState<Partial<Record<Source, ArchiveImport>>>({})
   const [publicOnly, setPublicOnly] = useState(false)
@@ -25,7 +21,7 @@ export default function Home({ onGenerated }: { onGenerated: (result: GenerateRe
     event.preventDefault()
     setBusy(true); setError(''); setElapsed(0)
     const input = Object.fromEntries([...new FormData(event.currentTarget).entries()].filter(([, value]) => value !== '')) as Record<string, string>
-    setTapeName(labelName(input))
+    setTapeName(input.displayName?.trim() || sourceName(input))
     try {
       const archives = Object.values(imports)
       if (archives.length && !publicOnly) throw new Error('Confirm that imported metadata describes only public items you have permission to share.')

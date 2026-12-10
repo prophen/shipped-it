@@ -3,7 +3,7 @@ import { YEAR } from '../../src/lib/types.ts'
 import { parseInput, InputError } from '../lib/input.ts'
 import { buildFactSheet } from '../lib/factSheet.ts'
 import { writeNarrative } from '../lib/narrative.ts'
-import { acquireGeneration, findReusableRewind, fingerprint, readRewind, readSourceCache, releaseGeneration, saveRewind, writeSourceCache } from '../lib/db.ts'
+import { acquireGeneration, findReusableRewind, fingerprint, readRewind, readSourceCache, releaseGeneration, saveRewind, tapeName, writeSourceCache } from '../lib/db.ts'
 import { consumeGenerationLimit } from '../lib/ratelimit.ts'
 import { json } from '../lib/response.ts'
 
@@ -31,12 +31,12 @@ export function createGenerateHandler(overrides: Partial<typeof dependencies> = 
       // Only Netlify's trusted context, never caller-supplied forwarding headers.
       if (!await deps.consumeGenerationLimit(context?.ip ?? '')) return json({ error: 'Generation limit reached (3 per hour, 8 per day). Try again later.' }, 429, { 'Retry-After': '3600' })
       key = fingerprint(input.sources, YEAR, input.imports)
-      const reused = await deps.findReusableRewind(key)
+      const reused = await deps.findReusableRewind(key, tapeName(input))
       if (reused) return json({ slug: reused.slug, rewind: reused, reused: true })
       lease = await deps.acquireGeneration(key)
       if (!lease) return json({ error: 'A rewind for these sources is already being generated. Try again shortly.' }, 409, { 'Retry-After': '5' })
       // Another request may have completed between the initial lookup and lease.
-      const completed = await deps.findReusableRewind(key)
+      const completed = await deps.findReusableRewind(key, tapeName(input))
       if (completed) return json({ slug: completed.slug, rewind: completed, reused: true })
       let factSheet = await deps.readSourceCache(key)
       if (!factSheet) {
