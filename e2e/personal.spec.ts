@@ -3,6 +3,31 @@ import AxeBuilder from '@axe-core/playwright'
 
 test.beforeEach(async ({ page }) => { await page.route('**/api/*-preview**', route => route.fulfill({ json: { imageUrl: null } })) })
 
+test('on a phone the tape stays in view while you choose its color, sticker and title', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/r/sample-2026')
+  const tape = page.locator('.design-preview .cassette')
+  for (const choice of ['Mint', 'Boat']) {
+    await page.getByRole('radio', { name: choice }).locator('..').click()
+    await expect(tape).toBeInViewport({ ratio: 1 })
+  }
+  await expect(tape.locator('.sticker')).toBeVisible()
+  expect(await tape.evaluate(node => getComputedStyle(node).getPropertyValue('--shell'))).not.toBe('')
+  await page.getByLabel('Tape title (optional)').fill('Gypsy jags')
+  await page.getByLabel('Tape title (optional)').evaluate(input => input.scrollIntoView({ block: 'center' }))
+  await expect(tape).toBeInViewport({ ratio: 1 })
+  await expect(tape).toContainText('Gypsy jags')
+  await expect(page.locator('.tape-dock')).toBeHidden()
+  // With the keyboard up an iPhone leaves little more than half the screen, so the two have to sit together.
+  // The pinned tape must not sit on top of the field being typed in.
+  const [preview, field] = [await page.locator('.design-preview').boundingBox(), await page.getByLabel('Tape title (optional)').boundingBox()]
+  expect(field!.y).toBeGreaterThanOrEqual(preview!.y + preview!.height)
+  expect(field!.y + field!.height - preview!.y).toBeLessThan(290)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(tape).toBeHidden()
+  await expect(page.locator('.tape-panel .cassette')).toBeVisible()
+})
+
 test('handwriting on the cassette is never cut off below the line', async ({ page }) => {
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 })

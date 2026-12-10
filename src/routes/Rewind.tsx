@@ -115,7 +115,7 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
             <p className="story-lede">What we could read from your public sources is in the crate. Pick up to nine pieces for your tape; play them back in date order.</p>
             <div className="intro-actions"><button onClick={() => setIndex(1)}>Dig through the crate →</button><button className="secondary" onClick={() => setIndex(PLAY)}>▶ Play your tape</button></div>
             <div className="intro-stats">{cardStats(rewind).map(stat => <div key={stat.label}><strong><Odometer value={stat.value} /></strong><span>{stat.label}</span></div>)}</div>
-            <TapeDesign personal={personal} onChange={change} />
+            <TapeDesign name={rewind.displayName} year={rewind.year} progress={tracks.length / MAX_FAVORITES} personal={personal} onChange={change} />
             {failed.map(s => <p key={s.source} className="source-failed" role="note">We couldn’t read {sourceNames[s.source]}, so nothing from it is counted.</p>)}
             <p className="coverage-line">{coverageLabel(rewind)}</p>
             <details className="about-data"><summary>About this data</summary>{rewind.factSheet.sources.map(s => <CoverageNote key={s.source} facts={s} />)}<p className="fine">Private work and anything outside each source’s stated scope isn’t counted here.</p></details>
