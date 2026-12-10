@@ -159,6 +159,15 @@ Coding: OpenAI GPT-6 Astra through Codex in T3 Code. Rewind editorial copy: `gpt
 
 MIT © 2026 Nikema Prophet.
 
+## Preview deploys
+
+```sh
+npx netlify deploy --alias my-branch --context branch-deploy
+E2E_BASE_URL=https://my-branch--shipped-it.netlify.app npx playwright test e2e/live-previews.spec.ts
+```
+
+Keep `--context branch-deploy`. Without it Netlify publishes the site but does not create the preview's database branch, so artwork previews and new rewinds return 503 while the bundled sample still looks fine.
+
 ## Story and sharing checks
 
 `npm test` runs 62 server/data/rendering checks. `npm run build` and `npm run lint` validate the app. With Netlify Dev running, `npx playwright test` checks the sample, mobile swipe/layout, keyboard focus, clipboard, missing sources, and ownership-token isolation. To test a preview, set `E2E_BASE_URL` to its URL.
