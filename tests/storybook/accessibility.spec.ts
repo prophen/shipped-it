@@ -13,7 +13,8 @@ test('every story renders and passes accessibility checks on mobile and desktop'
     await page.setViewportSize({ width, height: 900 })
     for (const story of stories) {
       await test.step(`${story.id} at ${width}px`, async () => {
-        await page.goto(`/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story`)
+        // Storybook's a11y addon scans each story on load, and axe throws if two scans overlap. Turn that one off; ours runs below.
+        await page.goto(`/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story&globals=a11y.manual:!true`)
         await expect(page.locator('#storybook-root')).not.toBeEmpty()
         await expect(page.locator('.sb-errordisplay')).not.toBeVisible()
         await page.evaluate(() => document.fonts.ready)

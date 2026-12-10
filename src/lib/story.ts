@@ -12,6 +12,8 @@ function isPartial(rewind: Rewind) {
 function isImported(rewind: Rewind) {
   return rewind.factSheet.sources.some(s => s.coverage.completeness === 'imported')
 }
+/** True when some requested public history is missing, so short formats can say so. */
+export const isLimited = isPartial
 /** The conservative end of coverage: the earliest source end date. */
 function coveredThrough(rewind: Rewind): string | null {
   return rewind.factSheet.sources.map(s => s.coverage.periodEnd ?? '').sort()[0] || null
@@ -52,4 +54,11 @@ export function sourceState(s: SourceFacts): { label: string; ok: boolean } {
   if (s.coverage.completeness === 'imported') return { label: 'Imported', ok: true }
   if (s.coverage.completeness === 'complete') return { label: 'Checked', ok: true }
   return { label: 'Partial', ok: false }
+}
+
+/** The server draws with the bundled Latin fonts only. Drop emoji and other characters they lack; if that guts the title, say what it is instead. */
+export function printableTitle(track: { title: string; source: Source }): string {
+  const letters = (value: string) => (value.match(/[\p{L}\p{N}]/gu) ?? []).length
+  const clean = track.title.normalize('NFC').replace(/[^\u0020-\u007e\u00a0-\u024f\u1e00-\u1e9f\u2010-\u2014\u2018-\u201e\u2022\u2026\u20ac\u2122]/gu, ' ').replace(/\s+/g, ' ').trim()
+  return letters(clean) && letters(clean) >= letters(track.title) * 0.6 ? clean : `A ${{ github: 'GitHub repo', substack: 'Substack post', youtube: 'YouTube video' }[track.source]}`
 }

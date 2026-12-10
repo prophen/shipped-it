@@ -4,7 +4,7 @@ Shipped It builds a 2026 rewind from your public GitHub, Substack, and YouTube h
 
 **Live: M3 + M4 deployed and verified.** [Open Shipped It](https://shipped-it.netlify.app), [play the sample](https://shipped-it.netlify.app/r/sample-2026), or [view the verified three-source rewind](https://shipped-it.netlify.app/r/xOBS2g7weidiwQQb). Story screens support buttons, keyboard and swipe, ending in a share card rendered as a 1200×630 PNG. YouTube uses the app-owned key; visitors need none. [Privacy](https://shipped-it.netlify.app/privacy) and [token-protected deletion](https://shipped-it.netlify.app/delete) are live. See [M3 notes](docs/M3.md) and [M4 notes](docs/M4.md).
 
-**New experience awaiting review:** [Mixtape: Label, Crate and Play](https://journey--shipped-it.netlify.app/r/sample-2026). Browse the full repository catalog, choose nine tracks, see live-site previews, and play a chronological animated finale. [Site-preview notes](docs/SITE-PREVIEWS.md). Substack posts have editorial cards and real cover artwork; see [article-preview notes](docs/ARTICLE-PREVIEWS.md). [Implementation and verification notes](docs/JOURNEY.md). Production remains on the approved M3/M4 build.
+**Mixtape is live:** label and decorate a tape, choose nine tracks from the full crate, play them back with optional sound, save the tape as a vertical video, and share a link that previews its track list. Notes: [journey, motion, video, sound and personal touches](docs/JOURNEY.md), [site previews](docs/SITE-PREVIEWS.md), [article previews](docs/ARTICLE-PREVIEWS.md).
 
 ## Run locally
 
@@ -151,7 +151,7 @@ The 39 tests include archive/import validation and pagination beyond the old col
 
 The local prototype reads only public sources. It stores source links, display name, fact sheet, and recap so the slug can be read again. It stores only a SHA-256 hash of the deletion token. It does not create accounts or collect email addresses. Recap data is viewable by anyone who can reach its URL. For abuse prevention, the application stores HMAC-hashed IP activity for a rolling 24-hour window; expired rows are pruned on the next generation request. AI requests send only the public fact sheet and allowed editorial phrases through Netlify AI Gateway. The complete privacy disclosure and token-based deletion UI are scheduled for M4.
 
-Production deployments require approval; target at most four, ceiling six. No production deploys after December 14, 2026 at 11:59 PM PT until December 18. Two approved production deploys have been made: M2 activation, then the year-coverage correction. Fallback and year-coverage verification also have separate nonproduction previews. See the M2 checkpoint for deployment IDs and credit-check status.
+Production deployments require approval; target at most four, ceiling six. No production deploys after December 14, 2026 at 11:59 PM PT until December 18. Six approved production deploys have been made, which reaches that ceiling: M2 activation, the year-coverage correction, M3/M4, Mixtape, the hosting-badge fix, and the December 9 release (motion, video, sound, track share images, designs and liner notes). Another one needs the ceiling raised first. Fallback and year-coverage verification also have separate nonproduction previews. See the M2 checkpoint for deployment IDs and credit-check status.
 
 ## Model declaration (draft)
 
@@ -159,11 +159,22 @@ Coding: OpenAI GPT-6 Astra through Codex in T3 Code. Rewind editorial copy: `gpt
 
 MIT © 2026 Nikema Prophet.
 
+## Preview deploys
+
+```sh
+npx netlify deploy --alias my-branch --context branch-deploy
+E2E_BASE_URL=https://my-branch--shipped-it.netlify.app npx playwright test e2e/live-previews.spec.ts
+```
+
+Keep `--context branch-deploy`. Without it Netlify publishes the site but does not create the preview's database branch, so artwork previews and new rewinds return 503 while the bundled sample still looks fine.
+
 ## Story and sharing checks
 
 `npm test` runs 62 server/data/rendering checks. `npm run build` and `npm run lint` validate the app. With Netlify Dev running, `npx playwright test` checks the sample, mobile swipe/layout, keyboard focus, clipboard, missing sources, and ownership-token isolation. To test a preview, set `E2E_BASE_URL` to its URL.
 
 The pinned sample uses real public metadata and needs no database query, source fetch, or AI call. The React share card and server PNG use the same component, fonts, facts and scope labels. Satori produces SVG and Resvg WebAssembly renders PNG without platform-specific binaries. Story HTML includes escaped social metadata before JavaScript runs.
+
+A link with chosen tracks (`?pick=…`) previews as that tape: its track list, with the year's totals on one line. A bare link keeps the totals card. The server's fonts cover Latin text, so emoji are dropped from track titles there, and a title it cannot draw becomes “A GitHub repo” or similar.
 
 ## Delete a rewind
 

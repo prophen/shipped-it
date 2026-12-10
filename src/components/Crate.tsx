@@ -10,7 +10,7 @@ const PAGE = 12
 const countWords: Record<Source, string> = { github: 'repos with your commits', substack: 'posts published', youtube: 'videos published' }
 const tabWords: Record<Source, string> = { github: 'Repos', substack: 'Posts', youtube: 'Videos' }
 
-export default function Crate({ rewind, tracks, suggested, onToggle }: { rewind: Rewind; tracks: string[]; suggested: string[]; onToggle: (id: string) => void }) {
+export default function Crate({ rewind, tracks, suggested, onToggle }: { rewind: Rewind; tracks: string[]; suggested: string[]; onToggle: (id: string, button?: HTMLElement) => void }) {
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState(false)

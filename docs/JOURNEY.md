@@ -64,3 +64,27 @@ Selected GitHub, Substack and YouTube artwork now starts loading while the user 
 Starting playback waits up to three seconds for pending selected artwork, with an accessible “Preparing your tape…” status. The run snapshots the ready artwork. Anything still pending uses a text card for that entire run, including chapter navigation; late images cannot replace visible text mid-slide. Replay takes a new snapshot and can use artwork that completed meanwhile. No extra account, screenshot provider or generation call is introduced.
 
 Validation: build/lint and 62 unit tests pass. The 19 existing hosted browser checks passed; both new delayed-artwork checks passed after correcting a test locator. Those tests cover GitHub and Substack preparation limits, stable fallbacks after late delivery, replay reuse and one image request. A real hosted check started in approximately 1.5 seconds and displayed Substack artwork from an in-memory blob URL. Production remains unchanged.
+
+## Tape motion
+
+Adding a track flies its artwork from the crate into the tape (`src/lib/tapeMotion.ts`). Playing drops the cassette into a deck whose reels wind from left to right as tracks pass; replaying winds the year back first. Totals roll like a tape counter, and the generation wait shows a tape being recorded, without a percentage because the server does not report one. The rewind is a single continuous scene rather than flashing back through every track. Motion is decorative: state changes first, choosing a chapter cancels any sequence, and reduced motion skips all of it. Covered by `e2e/motion.spec.ts`.
+
+## Video export
+
+The Play step can save the tape as a 1080×1920, 30 fps H.264 MP4, with an optional soundtrack. `src/lib/videoScene.ts` draws every frame as a pure function of time, so it is independent of the on-screen CSS animation; `src/lib/videoExport.ts` loads artwork and fonts, encodes with WebCodecs through [Mediabunny](https://mediabunny.dev) (MPL-2.0, loaded only on the Play step) and returns a file. Nothing is uploaded and no server renders anything. Length is 9–30 seconds depending on the tape.
+
+Sample and partial rewinds carry a badge on every frame, and the ending repeats the coverage statement. Screenshot credits match playback. YouTube images are fetched as CORS blobs at a larger size; a track whose artwork does not arrive uses its title card. Browsers without an H.264 encoder get an explanation and keep the link and image. `e2e/video.spec.ts` exports, plays and downloads a real file, and skips only where the browser build cannot encode.
+
+## Sound
+
+Off by default. `src/lib/tapeSynth.ts` synthesises everything (deck keys, the cassette seating, rewind chatter, a soft four-chord loop and one bell note per track), so there are no audio files or licences. `src/lib/tapePlayer.ts` plays it live; no audio context exists until a visitor turns sound on, the choice is kept in that browser's `localStorage`, and nothing starts without a click. The loop's layers follow collected public activity relative to the year's own busiest month: quiet months keep only the keys, busy ones add bass, drums and sparkle. Tempo is derived from track length so each track lands on a beat.
+
+`src/lib/videoSound.ts` renders the same instruments offline for the video when its soundtrack box is ticked. Audio is AAC; browsers that cannot encode it (Safari before 26) load `@mediabunny/aac-encoder` (about 1.1 MB, MPL-2.0) at that moment only. With reduced motion the tape is stepped manually, so only the deck's clicks are heard.
+
+## Tape design, titles and liner notes
+
+The Label step offers five shell colors, four stickers and a tape title; the Play step takes one line per track. Nothing is stored on the server: it all lives in the share link (`src/lib/personal.ts`). Picks, shell and sticker are query parameters checked against fixed lists, so the server can draw them in previews.
+
+**Titles and notes are deliberately kept after the `#`.** Anyone can edit a link, so free text in the query would let a stranger put words on someone's share image, served from our domain under their name. After the `#` it never reaches the server, so it cannot appear in metadata or images, and a tape opened from such a link says the words came from whoever shared it. Text is rendered as plain text, limited to 40 and 100 characters, and stripped of control and direction-changing characters. Do not move it into the query or the share image without adding ownership checks.
+
+A tape with notes gets 2.4–3 seconds per track in the video so they can be read.

@@ -1,14 +1,21 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { generate } from '../lib/api'
+import RecordingTape from '../components/RecordingTape'
 import { parseArchiveFile } from '../lib/importFile'
 import type { ArchiveImport, GenerateResult, Source } from '../lib/types'
+/** What the visitor typed, shortened to something you would write on a label. The saved name comes from the server. */
+function labelName(input: Record<string, string>) {
+  const typed = input.displayName ?? input.github ?? input.substack ?? input.youtube ?? ''
+  return typed.trim().replace(/^https?:\/\//, '').replace(/^(www\.)?(github|youtube)\.com\//, '').replace(/^@|\/+$/g, '') || 'Your public year'
+}
 export default function Home({ onGenerated }: { onGenerated: (result: GenerateResult) => void }) {
   const [imports, setImports] = useState<Partial<Record<Source, ArchiveImport>>>({})
   const [publicOnly, setPublicOnly] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [elapsed, setElapsed] = useState(0)
+  const [tapeName, setTapeName] = useState('')
   useEffect(() => {
     if (!busy) return
     const started = Date.now(); const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000)
@@ -18,6 +25,7 @@ export default function Home({ onGenerated }: { onGenerated: (result: GenerateRe
     event.preventDefault()
     setBusy(true); setError(''); setElapsed(0)
     const input = Object.fromEntries([...new FormData(event.currentTarget).entries()].filter(([, value]) => value !== '')) as Record<string, string>
+    setTapeName(labelName(input))
     try {
       const archives = Object.values(imports)
       if (archives.length && !publicOnly) throw new Error('Confirm that imported metadata describes only public items you have permission to share.')
@@ -70,7 +78,7 @@ export default function Home({ onGenerated }: { onGenerated: (result: GenerateRe
     </form>
 
       <p className="fine">We read public metadata and store your recap so its link keeps working. <a href="/privacy">How your data is used</a>.</p>
-      <div role="status" aria-live="polite">{busy && <div className="loading-note"><span className="loading-dot" />{elapsed < 8 ? 'Connecting to storage and reading public history…' : elapsed < 40 ? 'Collecting pages and checking coverage…' : 'Still working. Sources or storage may be taking longer…'} <span>{elapsed}s</span></div>}</div>
+      {busy && <RecordingTape name={tapeName} year={2026} elapsed={elapsed} />}
       {error && <div className="error-note" role="alert"><p>{error}</p><a href="/r/sample-2026">Play the sample while you wait ↗</a></div>}
     </section>
   </main>

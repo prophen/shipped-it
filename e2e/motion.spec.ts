@@ -1,0 +1,78 @@
+import { test, expect } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/article-preview**', route => route.fulfill({ json: { imageUrl: null } }))
+  await page.route('**/api/site-preview**', route => route.fulfill({ json: { sites: [], siteUrl: null, imageUrl: null, kind: 'none' } }))
+})
+
+test('adding a track flies it to the tape and cleans up after itself', async ({ page }) => {
+  await page.goto('/r/sample-2026')
+  await page.getByRole('button', { name: 'Step 2: Crate' }).click()
+  await page.locator('.crate-card .tape-button[aria-pressed=true]').first().click()
+  await expect(page.locator('.flying-track')).toHaveCount(0)
+  await page.locator('.crate-card .tape-button[aria-pressed=false]').first().click()
+  await expect(page.locator('.flying-track')).toHaveCount(1)
+  await expect(page.locator('.copy-status')).toContainText('9 of 9 tracks')
+  await expect(page.locator('.flying-track')).toHaveCount(0)
+})
+
+test('the cassette drops into the deck, winds as tracks play, and rewinds before a replay', async ({ page }) => {
+  await page.goto('/r/sample-2026#journey')
+  await expect(page.locator('.deck-bay .cassette')).toHaveCount(0)
+  await page.getByRole('button', { name: '▶ Play your tape', exact: true }).click()
+  await expect(page.locator('.journey')).toHaveClass(/is-insert/)
+  await expect(page.locator('.deck-bay .cassette')).toBeVisible()
+  await expect(page.locator('.journey-label')).toBeVisible()
+  const right = () => page.locator('.deck-bay .cassette').evaluate(el => Number(getComputedStyle(el).getPropertyValue('--right')))
+  const start = await right()
+  await page.getByRole('button', { name: 'Journey: Finale', exact: true }).click()
+  expect(await right()).toBeGreaterThan(start)
+  await page.getByRole('button', { name: 'Replay your tape' }).click()
+  await expect(page.locator('.journey-rewinding')).toBeVisible()
+  await expect(page.locator('.journey-label')).toBeVisible()
+  expect(await right()).toBe(start)
+})
+
+test('a chapter chosen mid-rewind wins over the replay', async ({ page }) => {
+  await page.goto('/r/sample-2026#journey')
+  await page.getByRole('button', { name: 'Journey: Finale', exact: true }).click()
+  await page.getByRole('button', { name: 'Replay your tape' }).click()
+  await expect(page.locator('.journey-rewinding')).toBeVisible()
+  await page.getByRole('button', { name: /^Journey: Track 4,/ }).click()
+  await expect(page.locator('.track-kicker')).toContainText('Track 04 / 09')
+  await page.waitForTimeout(1600)
+  await expect(page.locator('.track-kicker')).toContainText('Track 04 / 09')
+  await expect(page.locator('.journey')).not.toHaveClass(/is-playing/)
+})
+
+test('reduced motion: no flight, no deck or rewind sequence, and counters show their value', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/r/sample-2026')
+  await expect(page.locator('.intro-stats .odometer').first().locator('.visually-hidden')).toHaveText('35')
+  await page.getByRole('button', { name: 'Step 2: Crate' }).click()
+  await page.locator('.crate-card .tape-button[aria-pressed=true]').first().click()
+  await page.locator('.crate-card .tape-button[aria-pressed=false]').first().click()
+  expect(await page.locator('.flying-track').count()).toBe(0)
+  await page.getByRole('button', { name: 'Step 3: Play' }).click()
+  await page.getByRole('button', { name: 'Explore your tape' }).click()
+  await expect(page.locator('.journey-label')).toBeVisible()
+  await expect(page.locator('.journey')).not.toHaveClass(/is-insert|is-playing/)
+  await page.getByRole('button', { name: 'Journey: Finale', exact: true }).click()
+  await page.getByRole('button', { name: 'Replay your tape' }).click()
+  await expect(page.locator('.journey-label')).toBeVisible()
+  expect(await page.locator('.journey-rewinding').count()).toBe(0)
+})
+
+test('the wait shows a tape being recorded with what the visitor typed, then clears on failure', async ({ page }) => {
+  let fail!: () => void
+  const gate = new Promise<void>(resolve => { fail = resolve })
+  await page.route('**/api/generate', async route => { await gate; await route.fulfill({ status: 503, json: { error: 'Try later.' } }) })
+  await page.goto('/')
+  await page.getByLabel('GitHub username or profile').fill('https://github.com/prophen/')
+  await page.getByRole('button', { name: /Make my 2026 rewind/ }).click()
+  await expect(page.locator('.recording .cassette-name')).toHaveText('prophen')
+  await expect(page.locator('.recording')).toContainText('reading public history')
+  fail()
+  await expect(page.getByRole('alert')).toContainText('Try later.')
+  await expect(page.locator('.recording')).toHaveCount(0)
+})
