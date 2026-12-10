@@ -35,7 +35,10 @@ details p { font-size:13px; color:var(--mute); } details label { margin:14px 0; 
 
 /* ---------- home ---------- */
 .home-layout { max-width:1320px; padding:64px clamp(16px,4vw,48px) 90px; margin:auto; display:grid; grid-template-columns:1.1fr 1fr; gap:clamp(32px,6vw,90px); }
-.home-intro { position:relative; overflow:hidden; }
+.home-intro { container-type:inline-size; }
+.home-intro .cassette { width:min(300px,76%); margin:4px 0 26px 4px; transform:rotate(-3deg); }.home-intro .cassette .cassette-name { font-size:min(22px,6cqi); }
+/* Sized to the column, so each sentence keeps to one line. */
+.home-intro h1 { font-size:min(11.6cqi,72px); }.home-intro h1 em { display:block; }
 .home-lede { max-width:440px; font-size:19px; color:var(--mute); margin-bottom:28px; }
 .form-panel { padding:30px; border:2.5px solid var(--ink); border-radius:18px; background:var(--paper); align-self:start; }
 form { display:grid; gap:16px; margin-top:24px; }

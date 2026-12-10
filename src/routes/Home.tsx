@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { generate } from '../lib/api'
+import Cassette from '../components/Cassette'
 import RecordingTape from '../components/RecordingTape'
 import { sourceName } from '../lib/names'
 import { parseArchiveFile } from '../lib/importFile'
@@ -44,8 +45,8 @@ export default function Home({ onGenerated }: { onGenerated: (result: GenerateRe
   }
   return <main className="home-layout">
     <section className="home-intro">
-      <p className="eyebrow">A public year, collected.</p>
-      <h1>You put it<br />out there.<br /><em>Keep the proof.</em></h1>
+      <Cassette name="What I shipped" year={2026} progress={0.3} />
+      <h1>You put it out there. <em>Keep the proof.</em></h1>
       <p className="home-lede">Add your public GitHub, Substack or YouTube. We count what you put out in 2026, then you pick up to nine pieces for a tape you can share.</p>
       <a className="button secondary" href="/r/sample-2026">Play a sample 2026 <span aria-hidden="true">↗</span></a>
       <p className="fine">Nikema’s real public work. Clearly labeled as a sample.</p>
