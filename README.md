@@ -24,7 +24,7 @@ npm run db:migrate
 
 Open http://localhost:8888. Enter at least one public profile and generate a rewind. A deletion token is shown once after generation; save it privately. Use `/delete` with your private token to remove the saved rewind. The `/r/:slug` route plays the saved stories; `/api/rewind/:slug` serves public JSON.
 
-The Netlify CLI and Vite plugin are project dependencies. Local Postgres starts automatically, with data in the ignored `.netlify` directory. A hosted site and production deploy are not needed for local database development. This checkout is now linked to the approved `shipped-it` site; restart an older dev server to pick up its activated Gateway configuration. New sites and further production deploys still require Nikema's approval.
+The Netlify CLI and Vite plugin are project dependencies. Local Postgres starts automatically, with data in the ignored `.netlify` directory. A hosted site and production deploy are not needed for local database development. This checkout is now linked to the approved `shipped-it` site; configure the server-only SHIPPED_IT_OPENAI_API_KEY for direct OpenAI access. New sites and further production deploys still require Nikema's approval.
 
 TypeScript is pinned to 5.9 because Netlify's dependency-analysis tooling currently fails with the official starter's TypeScript 7 dependency.
 
@@ -79,9 +79,9 @@ Counts cover the whole supplied archive, even when highlights are reduced. Impor
 
 ## Architecture
 
-Vite + React + TypeScript UI → Netlify Functions → public source adapters → compact fact sheet → AI editorial selection (or deterministic fallback) → Netlify Database. The model uses the official OpenAI SDK with Netlify-injected configuration. Output uses a strict JSON schema and a second server-side grounding check. It chooses headlines/connective lines from phrases derived from the fact sheet; it cannot write arbitrary factual claims. Stats and titles remain server-owned. This intentionally trades unrestricted prose for verifiable factual copy.
+Vite + React + TypeScript UI → Netlify Functions → public source adapters → compact fact sheet → AI editorial selection (or deterministic fallback) → Netlify Database. The model uses the official OpenAI SDK with an explicit app-owned key and the fixed OpenAI API endpoint. Output uses a strict JSON schema and a second server-side grounding check. It chooses headlines/connective lines from phrases derived from the fact sheet; it cannot write arbitrary factual claims. Stats and titles remain server-owned. This intentionally trades unrestricted prose for verifiable factual copy.
 
-Complete source collections are cached for 24 hours; partial collections for five minutes. Ready complete/user-supplied rewinds can be reused for 24 hours; fallback or partial rewinds for five minutes. Old share links remain immutable when a refreshed snapshot is generated. Cache identity includes the collector version and normalized import contents, so the earlier capped recaps cannot satisfy new collection requests. A 60-second database lease prevents concurrent source/model calls for the same fingerprint. Model calls have a five-second deadline, a 1,200-token cap, and no SDK retries. Gateway origin checks prevent accidentally using a direct-provider key.
+Complete source collections are cached for 24 hours; partial collections for five minutes. Ready complete/user-supplied rewinds can be reused for 24 hours; fallback or partial rewinds for five minutes. Old share links remain immutable when a refreshed snapshot is generated. Cache identity includes the collector version and normalized import contents, so the earlier capped recaps cannot satisfy new collection requests. A 60-second database lease prevents concurrent source/model calls for the same fingerprint. Model calls have a five-second deadline, a 1,200-token cap, and no SDK retries. Explicit credentials and a fixed OpenAI endpoint prevent Netlify Gateway environment injection from changing billing.
 
 Generation uses atomic Postgres rolling limits of 3/hour and 8/day per HMAC-hashed client IP from Netlify’s trusted context. The HMAC secret is server-only in Postgres; expired rate-limit rows are pruned on subsequent generation requests. Raw IPs are not stored by the application. A separate Netlify rule limits bursts to 10/minute. Cache hits count toward the generation limit. Public GET requests never call the model. Rate limits fail closed when the trusted IP or database is unavailable. The current UI is a local milestone preview, not the final story player.
 
@@ -93,6 +93,7 @@ See [the migration](netlify/database/migrations/0001_init.sql), [M1 verification
 | --- | --- |
 | `GITHUB_TOKEN` | Optional, server-side, read-only public-data token; never use a `VITE_` prefix. |
 | `YOUTUBE_API_KEY` | Optional, server-side app key with YouTube Data API v3 enabled; required for automatic full uploads history. Configured for local/preview and the next production deploy; visitors do not need a key. |
+| `SHIPPED_IT_OPENAI_API_KEY` | Server-only OpenAI project key; billed directly by OpenAI. Never expose in client variables. |
 | `AI_MODEL` | Optional `gpt-4o-mini` (default) or `gpt-5-nano`. |
 | `AI_FORCE_FALLBACK` | Server-only diagnostic: `true` skips model calls for new generations. Existing cached rewinds are still reused. |
 | `SAMPLE_SLUG` | Reserved for the pinned sample. |
@@ -149,13 +150,13 @@ The 39 tests include archive/import validation and pagination beyond the old col
 
 ## Privacy and release status
 
-The local prototype reads only public sources. It stores source links, display name, fact sheet, and recap so the slug can be read again. It stores only a SHA-256 hash of the deletion token. It does not create accounts or collect email addresses. Recap data is viewable by anyone who can reach its URL. For abuse prevention, the application stores HMAC-hashed IP activity for a rolling 24-hour window; expired rows are pruned on the next generation request. AI requests send only the public fact sheet and allowed editorial phrases through Netlify AI Gateway. The complete privacy disclosure and token-based deletion UI are scheduled for M4.
+The local prototype reads only public sources. It stores source links, display name, fact sheet, and recap so the slug can be read again. It stores only a SHA-256 hash of the deletion token. It does not create accounts or collect email addresses. Recap data is viewable by anyone who can reach its URL. For abuse prevention, the application stores HMAC-hashed IP activity for a rolling 24-hour window; expired rows are pruned on the next generation request. AI requests send only the public fact sheet and allowed editorial phrases directly to OpenAI. The complete privacy disclosure and token-based deletion UI are scheduled for M4.
 
-Production deployments require approval; target at most four, ceiling nine (raised from six on December 10 with approval). No production deploys after December 14, 2026 at 11:59 PM PT until December 18. Nine approved production deploys have been made, which reaches that ceiling: M2 activation, the year-coverage correction, M3/M4, Mixtape, the hosting-badge fix, the December 9 release (motion, video, sound, track share images, designs and liner notes), and three on December 10 (home page preview, new icon and tape name fixes; the home page title and tape; then the phone tape preview and zoom fixes). Another one needs the ceiling raised first. Fallback and year-coverage verification also have separate nonproduction previews. See the M2 checkpoint for deployment IDs and credit-check status.
+Production deployments require approval; target at most four, ceiling ten (raised on December 10 with approval to switch to direct OpenAI). No production deploys after December 14, 2026 at 11:59 PM PT until December 18. Nine production deploys preceded the approved direct OpenAI switch: M2 activation, the year-coverage correction, M3/M4, Mixtape, the hosting-badge fix, the December 9 release (motion, video, sound, track share images, designs and liner notes), and three on December 10 (home page preview, new icon and tape name fixes; the home page title and tape; then the phone tape preview and zoom fixes). The tenth deployment switches recap generation to direct OpenAI. Fallback and year-coverage verification also have separate nonproduction previews. See the M2 checkpoint for deployment IDs and credit-check status.
 
 ## Model declaration (draft)
 
-Coding: OpenAI GPT-6 Astra through Codex in T3 Code. Rewind editorial copy: `gpt-4o-mini` through Netlify AI Gateway, verified in production during M2. Deterministic fallbacks do not use a model. Nikema confirms the submission wording.
+Coding: OpenAI GPT-6 Astra through Codex in T3 Code. Rewind editorial copy: `gpt-4o-mini` directly to OpenAI, originally verified through Gateway during M2; now configured for direct OpenAI billing. Deterministic fallbacks do not use a model. Nikema confirms the submission wording.
 
 MIT © 2026 Nikema Prophet.
 

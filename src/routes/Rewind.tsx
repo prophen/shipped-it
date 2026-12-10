@@ -134,6 +134,6 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
     </div>
     <p role="status" aria-live="polite" className="copy-status">{status}</p>
     <footer className="player-controls"><button className="secondary" disabled={index === 0} onClick={() => setIndex(i => i - 1)}>← Back</button><span>{index + 1} / {steps.length}</span><button onClick={() => setIndex(index === PLAY ? 0 : index + 1)}>{index === PLAY ? 'Start over ↺' : `${steps[index + 1].name} →`}</button></footer>
-    <p className="fine player-disclosure">{rewind.sample ? 'Sample snapshot from real public sources.' : rewind.status === 'fallback' ? 'AI is paused right now — this recap is built directly from your public data.' : 'AI-edited copy. Every count comes from the collected facts.'} Anyone with this link can view it. <a href="/privacy">Privacy</a> · <a href="/delete">Delete with your token</a></p>
+    <p className="fine player-disclosure">{rewind.sample ? 'Sample snapshot from real public sources.' : rewind.status === 'fallback' ? 'This recap is built directly from your public data.' : 'AI-edited copy. Every count comes from the collected facts.'} Anyone with this link can view it. <a href="/privacy">Privacy</a> · <a href="/delete">Delete with your token</a></p>
   </main>
 }
