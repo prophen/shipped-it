@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { cardStats, coverageLabel, printableTitle, sourceState } from '../src/lib/story.ts'
 import { defaultFavorites, journeyLink, MAX_FAVORITES, sharedPicks, tapeTracks } from '../src/lib/journey.ts'
@@ -31,6 +32,15 @@ test('HTML unfurl metadata is present without JavaScript and escapes supplied na
   assert.ok(html.includes('https://example.test/og/sample-2026.png'))
   assert.ok(html.includes('summary_large_image'))
   assert.ok(html.includes('&lt;script&gt;'))
+})
+test('a rewind replaces the home page preview tags instead of adding to them', async () => {
+  const home = await readFile('index.html', 'utf8'), html = storyHtml(home, sampleRewind(), 'https://example.test')
+  for (const key of ['description', 'og:type', 'og:title', 'og:description', 'og:url', 'og:image', 'og:image:alt', 'twitter:card', 'twitter:image']) {
+    assert.equal(home.split(`"${key}" content=`).length, 2, `home ${key}`)
+    assert.equal(html.split(`"${key}" content=`).length, 2, `rewind ${key}`)
+  }
+  assert.ok(!html.includes('social-preview.png'))
+  assert.ok(html.includes('og:site_name') && html.includes('/icon.svg'))
 })
 test('share composition includes real counts, sample label and coverage; OG is a 1200x630 PNG', async () => {
   const sample = sampleRewind()

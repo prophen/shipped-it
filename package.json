@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "dev:netlify": "netlify dev",
     "db:migrate": "netlify database migrations apply",
+    "brand": "tsx --tsconfig tsconfig.app.json scripts/brand-assets.ts",
     "test": "tsx --test tests/*.test.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",

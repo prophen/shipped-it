@@ -14,7 +14,10 @@ export function storyHtml(template: string, rewind: Rewind, origin: string, pick
   for (const [key, value] of lookParams(look)) shared.searchParams.set(key, value)
   const page = shared.href
   const alt = tracks.length ? `A cassette labelled ${rewind.displayName}, with its track list: ${list}` : `A cassette labelled ${rewind.displayName}, with ${rewind.year} totals`
-  return template.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`).replace('</head>', `
+  // The template carries the home page's tags, and crawlers take the first one they meet, so those go first.
+  const bare = template.replace(/[ \t]*<meta (?:name="(?:description|twitter:[^"]*)"|property="og:(?!site_name)[^"]*")[^>]*>\n?/g, '')
+  return bare.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`).replace('</head>', `
+<meta name="description" content="${escapeHtml(description)}" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="${escapeHtml(title)}" />
 <meta property="og:description" content="${escapeHtml(description)}" />
