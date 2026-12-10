@@ -116,9 +116,10 @@ form { display:grid; gap:16px; margin-top:24px; }
 .cassette::before { content:''; position:absolute; bottom:2.5px; left:22%; width:56%; height:18%; background:var(--tray,#292929); clip-path:polygon(10% 0,90% 0,100% 100%,0 100%); }
 .cassette-label { position:absolute; top:7%; left:5%; right:5%; height:64%; background:var(--cream); color:var(--ink); border-radius:8px; padding:4% 4% 0; overflow:hidden; }
 .cassette-label .cassette-edition { display:flex; gap:8px; align-items:baseline; justify-content:flex-end; white-space:nowrap; font:500 9px/1.2 var(--mono); letter-spacing:.08em; color:var(--mute); }
-.cassette-label .cassette-name { position:absolute; top:38%; left:4%; right:4%; transform:translateY(-50%); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin:0; text-align:center; font:600 20px/1.18 var(--hand); overflow-wrap:anywhere; }
+/* The padding holds the tails of g, p and y. Any more and the top of a clamped third line would show. */
+.cassette-label .cassette-name { position:absolute; top:40%; left:4%; right:4%; transform:translateY(-50%); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin:0; padding-bottom:.14em; text-align:center; font:600 20px/1.25 var(--hand); overflow-wrap:anywhere; }
 .cassette-label i { position:absolute; display:block; height:5%; bottom:0; left:0; right:0; background:var(--cor); }
-.cassette-title { flex:1; text-align:left; min-width:0; overflow:hidden; text-overflow:ellipsis; font:600 12px/1.2 var(--hand); letter-spacing:0; color:var(--ink); }
+.cassette-title { flex:1; text-align:left; min-width:0; overflow:hidden; text-overflow:ellipsis; font:600 12px/1.6 var(--hand); margin:-.2em 0; letter-spacing:0; color:var(--ink); }
 .cassette > .sticker { position:absolute; left:5%; bottom:4%; width:15.5%; transform:rotate(-8deg); }
 .cassette-window { position:absolute; top:46%; left:17%; right:17%; height:24%; border-radius:99px; background:#171412; border:2px solid var(--ink); overflow:hidden; display:flex; justify-content:space-between; padding:0 7%; }
 .spool { position:relative; height:100%; aspect-ratio:1; display:grid; place-items:center; }
@@ -167,7 +168,7 @@ form { display:grid; gap:16px; margin-top:24px; }
 .journey h2 { font-size:clamp(36px,4.6vw,60px); line-height:.95; margin:10px 0 14px; color:#fff; }
 .journey-poster { text-align:center; padding:28px 0 40px; display:grid; justify-items:center; gap:16px; }
 .journey-poster p { max-width:420px; margin:0; }
-.cassette.big { width:min(360px,100%); }.cassette.big .cassette-name { font-size:24px; }.cassette.big .cassette-edition { font-size:10px; }
+.cassette.big { width:min(360px,100%); }.cassette.big .cassette-name { font-size:min(24px,5.6vw); }.cassette.big .cassette-edition { font-size:10px; }
 .is-playing .reel { animation:spin 2.4s linear infinite; }
 .is-rewind .reel { animation:spin .45s linear infinite reverse; }.is-rewind .spool::before { transition:transform 1.2s cubic-bezier(.5,0,.3,1); }
 .is-insert .journey-poster .cassette { animation:insert .62s cubic-bezier(.6,0,.85,.4) both; }

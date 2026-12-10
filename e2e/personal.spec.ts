@@ -3,6 +3,28 @@ import AxeBuilder from '@axe-core/playwright'
 
 test.beforeEach(async ({ page }) => { await page.route('**/api/*-preview**', route => route.fulfill({ json: { imageUrl: null } })) })
 
+test('handwriting on the cassette is never cut off below the line', async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('about:blank')
+    await page.goto('/r/sample-2026#journey')
+    await expect(page.locator('.cassette.big .cassette-name')).toBeVisible()
+    const spare = await page.locator('.cassette-name').evaluateAll(async names => {
+      await document.fonts.ready
+      return names.filter(name => name.getClientRects().length).map(name => {
+        const style = getComputedStyle(name), context = document.createElement('canvas').getContext('2d')!
+        context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+        const baseline = document.createElement('span')
+        baseline.style.cssText = 'display:inline-block;width:0;height:0'
+        name.replaceChildren('gypsy', baseline)
+        return name.getBoundingClientRect().bottom - baseline.getBoundingClientRect().bottom - context.measureText('gypsy').actualBoundingBoxDescent
+      })
+    })
+    expect(spare.length).toBeGreaterThan(0)
+    for (const room of spare) expect(room, `${width}px`).toBeGreaterThanOrEqual(0)
+  }
+})
+
 test('a tape can be decorated, annotated and shared, and the recipient is told who wrote the words', async ({ page }) => {
   const sent: string[] = []
   page.on('request', request => sent.push(request.url()))

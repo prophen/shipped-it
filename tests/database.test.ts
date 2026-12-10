@@ -45,7 +45,7 @@ test('both statuses persist and public projection excludes ownership secrets', a
   assert.equal(stored.rows[0].delete_token_hash, hashToken(result.deleteToken))
   const generated = await saveRewind(input, facts, ready(), lease)
   assert.equal((await readRewind(generated.slug))?.status, 'ready')
-  assert.equal((await findReusableRewind(key))?.slug, generated.slug)
+  assert.equal((await findReusableRewind(key, 'Example'))?.slug, generated.slug)
 })
 test('source cache and fallback cooldown expire; stale ready snapshots can refresh', async () => {
   await writeSourceCache(key, facts)
@@ -54,12 +54,12 @@ test('source cache and fallback cooldown expire; stale ready snapshots can refre
   assert.equal(await readSourceCache(key), null)
   const lease = (await acquireGeneration(key))!
   await saveRewind(input, facts, { narrative: fallback(facts), model: null, status: 'fallback' }, lease)
-  assert.ok(await findReusableRewind(key))
+  assert.ok(await findReusableRewind(key, 'Example'))
   await local.exec("UPDATE rewinds SET created_at = now() - interval '6 minutes'")
-  assert.equal(await findReusableRewind(key), null)
+  assert.equal(await findReusableRewind(key, 'Example'), null)
   const result = await saveRewind(input, facts, ready(), lease)
   await local.exec("UPDATE rewinds SET created_at = now() - interval '2 days'")
-  assert.equal(await findReusableRewind(key), null)
+  assert.equal(await findReusableRewind(key, 'Example'), null)
   assert.ok(await readRewind(result.slug), 'old share link must survive snapshot refresh')
 })
 test('concurrent leases have one owner; stale workers cannot save or release a newer lease', async () => {
@@ -107,6 +107,24 @@ test('handler reuses ready rewind without another fetch/model call or another de
   assert.equal(fetches, 1)
   assert.equal(modelCalls, 1)
 })
+test('a new display name makes a new tape from the cached facts; a blank one never inherits another name', async () => {
+  let fetches = 0
+  const handler = createGenerateHandler({ buildFactSheet: async () => { fetches++; return facts }, writeNarrative: async () => ready() })
+  const make = async (body: object) => (await handler(new Request('http://localhost/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), context)).json() as Promise<GenerateResult>
+  const named = await make({ youtube: '@some.channel', displayName: 'Ada' })
+  assert.equal(named.rewind.displayName, 'Ada')
+  const blank = await make({ youtube: '@some.channel' })
+  assert.equal(blank.rewind.displayName, 'some.channel')
+  assert.notEqual(blank.slug, named.slug)
+  const again = await make({ youtube: '@some.channel', displayName: 'Ada' })
+  assert.equal(again.slug, named.slug)
+  assert.equal(again.reused, true)
+  assert.equal(again.deleteToken, undefined)
+  assert.equal(fetches, 1)
+  // A tape saved before this, when only GitHub supplied a fallback name.
+  await database().sql`UPDATE rewinds SET display_name = 'Your public year' WHERE slug = ${blank.slug}`
+  assert.equal((await readRewind(blank.slug))?.displayName, 'some.channel')
+})
 test('expired fallback retries narrative from cached sources; forced fallback is stored honestly', async () => {
   let fetches = 0
   const previous = process.env.AI_FORCE_FALLBACK
@@ -136,7 +154,7 @@ test('all-source failures neither cache nor save and release the generation leas
   const handler = createGenerateHandler({ buildFactSheet: async () => ({ ...facts, sources: facts.sources.map(s => ({ ...s, status: 'error' })) }) })
   assert.equal((await handler(request(), context)).status, 422)
   assert.equal(await readSourceCache(key), null)
-  assert.equal(await findReusableRewind(key), null)
+  assert.equal(await findReusableRewind(key, 'example'), null)
   assert.ok(await acquireGeneration(key))
 })
 test('an in-flight generation returns retryable conflict instead of making a second model call', async () => {
@@ -155,13 +173,13 @@ test('partial ready snapshots and their source cache expire quickly, complete sn
   const first = await saveRewind(input, partial, ready(), lease)
   await writeSourceCache(key, partial)
   await local.exec("UPDATE rewinds SET created_at = now() - interval '6 minutes'")
-  assert.equal(await findReusableRewind(key), null)
+  assert.equal(await findReusableRewind(key, 'Example'), null)
   const partialTTL = await local.query<{ seconds: number }>('SELECT extract(epoch from expires_at - fetched_at)::int AS seconds FROM source_cache')
   assert.ok(partialTTL.rows[0].seconds <= 300)
   const second = await saveRewind(input, full, ready(), lease)
   assert.notEqual(first.slug, second.slug)
   await local.exec("UPDATE rewinds SET created_at = now() - interval '6 minutes'")
-  assert.equal((await findReusableRewind(key))?.slug, second.slug)
+  assert.equal((await findReusableRewind(key, 'Example'))?.slug, second.slug)
   await writeSourceCache(key, full)
   const fullTTL = await local.query<{ seconds: number }>('SELECT extract(epoch from expires_at - fetched_at)::int AS seconds FROM source_cache')
   assert.ok(fullTTL.rows[0].seconds >= 86399)
