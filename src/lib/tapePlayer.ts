@@ -1,4 +1,4 @@
-import { keyClunk, lastChord, loopStep, makeDeck, pickup, rewindChatter, stepsBetween, tapeDrop, tapeHiss, tapeSeat, tapeSlide, trackNote } from './tapeSynth'
+import { keyClunk, lastChord, loopStep, makeDeck, pickup, rewindChatter, stepsBetween, tapeDrop, tapeSeat, tapeSlide, trackNote } from './tapeSynth'
 import type { Deck } from './tapeSynth'
 
 // Live sound. Off until the visitor turns it on; no audio context exists before that. Their choice is remembered
@@ -6,7 +6,7 @@ import type { Deck } from './tapeSynth'
 const KEY = 'shipped-it-sound'
 let on = (() => { try { return window.localStorage.getItem(KEY) === 'on' } catch { return false } })()
 let deck: Deck | undefined, context: AudioContext | undefined
-let loop: { timer: ReturnType<typeof setInterval>; music: GainNode; hiss: AudioBufferSourceNode } | undefined
+let loop: { timer: ReturnType<typeof setInterval>; music: GainNode } | undefined
 let winding: GainNode | undefined
 
 export const soundAvailable = () => typeof AudioContext !== 'undefined'
@@ -55,12 +55,11 @@ export function startMusic(beat: number, untilDownbeat: number, energy: () => nu
     for (const { step, time } of stepsBetween(Math.max(written, ctx.currentTime), until, downbeat, beat)) loopStep(bus, step, time, beat, energy())
     written = Math.max(written, until)
   }
-  const { source } = tapeHiss(bus, start)
-  write(); loop = { timer: setInterval(write, 100), music, hiss: source }
+  write(); loop = { timer: setInterval(write, 100), music }
 }
 export function stopMusic(fade = .12) {
   if (!loop || !context) return
-  const { timer, music, hiss } = loop; loop = undefined
-  clearInterval(timer); music.gain.setTargetAtTime(0, context.currentTime, fade / 3); hiss.stop(context.currentTime + fade + .1)
+  const { timer, music } = loop; loop = undefined
+  clearInterval(timer); music.gain.setTargetAtTime(0, context.currentTime, fade / 3)
   setTimeout(() => music.disconnect(), (fade + .3) * 1000)
 }

@@ -1,7 +1,7 @@
 import { yearPosition } from './journey'
 import { VIDEO_TIMING } from './videoScene'
 import type { VideoScene } from './videoScene'
-import { BAR, beatFor, energyAt, keyClunk, lastChord, loopStep, makeDeck, pickup, stepsBetween, tapeHiss, tapeSeat, tapeSlide, trackNote } from './tapeSynth'
+import { BAR, beatFor, energyAt, keyClunk, lastChord, loopStep, makeDeck, pickup, stepsBetween, tapeSeat, tapeSlide, trackNote } from './tapeSynth'
 
 const RATE = 48_000
 /** The video's soundtrack, rendered faster than real time and levelled so its loudest peak sits just under full scale. */
@@ -10,7 +10,6 @@ export async function renderSound(scene: VideoScene): Promise<AudioBuffer> {
   const { LABEL, YEAR } = VIDEO_TIMING, first = LABEL + YEAR, ending = first + scene.trackSeconds * scene.tracks.length
   const beat = beatFor(scene.trackSeconds), months = scene.wave.rows.length
   tapeSlide(deck, 1.36); tapeSeat(deck, 1.74)
-  tapeHiss(deck, LABEL, scene.duration - .1)
   const energy = (time: number) => {
     if (time < first) return energyAt(scene.wave, (time - LABEL) / YEAR)
     const track = scene.tracks[Math.min(scene.tracks.length - 1, Math.floor((time - first) / scene.trackSeconds + 1e-6))]

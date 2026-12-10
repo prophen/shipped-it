@@ -124,12 +124,3 @@ export function lastChord(deck: Deck, time: number) {
   keys(deck, time, [48, 52, 55, 59, 62], 3, .065, .5); held(deck, time, 'triangle', hz(36), .2, 2.6)
   trackNote(deck, time + .1, 3)
 }
-/** Returns the gain so the caller can fade the hiss with the music. */
-export function tapeHiss(deck: Deck, time: number, stop?: number): { gain: GainNode; source: AudioBufferSourceNode } {
-  const source = deck.ctx.createBufferSource(), high = deck.ctx.createBiquadFilter(), low = deck.ctx.createBiquadFilter(), gain = deck.ctx.createGain()
-  source.buffer = deck.noise; source.loop = true; high.type = 'highpass'; high.frequency.value = 1800; low.type = 'lowpass'; low.frequency.value = 9000
-  gain.gain.setValueAtTime(0, time); gain.gain.linearRampToValueAtTime(.014, time + .3)
-  source.connect(high).connect(low).connect(gain).connect(deck.out); source.start(time)
-  if (stop !== undefined) { gain.gain.setValueAtTime(.014, stop - .4); gain.gain.linearRampToValueAtTime(0, stop); source.stop(stop) }
-  return { gain, source }
-}
