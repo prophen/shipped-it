@@ -18,9 +18,11 @@ test('on a phone the tape stays in view while you choose its color, sticker and 
   await expect(tape).toBeInViewport({ ratio: 1 })
   await expect(tape).toContainText('Gypsy jags')
   await expect(page.locator('.tape-dock')).toBeHidden()
+  // With the keyboard up an iPhone leaves little more than half the screen, so the two have to sit together.
   // The pinned tape must not sit on top of the field being typed in.
   const [preview, field] = [await page.locator('.design-preview').boundingBox(), await page.getByLabel('Tape title (optional)').boundingBox()]
   expect(field!.y).toBeGreaterThanOrEqual(preview!.y + preview!.height)
+  expect(field!.y + field!.height - preview!.y).toBeLessThan(290)
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect(tape).toBeHidden()
   await expect(page.locator('.tape-panel .cassette')).toBeVisible()
