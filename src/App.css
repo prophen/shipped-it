@@ -338,3 +338,6 @@ form { display:grid; gap:16px; margin-top:24px; }
 @media(max-width:900px),(pointer:coarse) {
   input:not([type=radio],[type=checkbox],[type=file]),select { font-size:16px !important; }
 }
+
+.name-editor { margin-block: 1rem; }
+.name-editor form { max-width: 32rem; margin-top: 1rem; }

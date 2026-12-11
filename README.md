@@ -154,9 +154,10 @@ The local prototype reads only public sources. It stores source links, display n
 
 Production deployments require approval; target at most four, ceiling ten (raised on December 10 with approval to switch to direct OpenAI). No production deploys after December 14, 2026 at 11:59 PM PT until December 18. Nine production deploys preceded the approved direct OpenAI switch: M2 activation, the year-coverage correction, M3/M4, Mixtape, the hosting-badge fix, the December 9 release (motion, video, sound, track share images, designs and liner notes), and three on December 10 (home page preview, new icon and tape name fixes; the home page title and tape; then the phone tape preview and zoom fixes). The tenth deployment switches recap generation to direct OpenAI. Fallback and year-coverage verification also have separate nonproduction previews. See the M2 checkpoint for deployment IDs and credit-check status.
 
-## Model declaration (draft)
+## Models used
 
-Coding: OpenAI GPT-6 Astra through Codex in T3 Code. Rewind editorial copy: `gpt-4o-mini` directly to OpenAI, originally verified through Gateway during M2; now configured for direct OpenAI billing. Deterministic fallbacks do not use a model. Nikema confirms the submission wording.
+- **Coding:** GPT-6 Astra (OpenAI), through Codex, and Claude Opus 5.5 (Anthropic), through Claude Code, both in T3 Code. Commits that credit Claude list it as a co-author; Codex work has no such line.
+- **Inside the app:** `gpt-4o-mini`, called directly through OpenAI, picks recap headlines and connecting lines from phrases built from the collected facts. Counts and titles never come from the model, and fallback recaps use no model at all.
 
 MIT © 2026 Nikema Prophet.
 

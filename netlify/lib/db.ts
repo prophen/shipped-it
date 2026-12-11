@@ -77,3 +77,10 @@ export async function deleteRewind(token: string): Promise<boolean> {
   ) SELECT slug FROM removed`
   return rows.length > 0
 }
+
+/** Rename only the requested rewind, authorized with its creator's token. */
+export async function renameRewind(slug: string, token: string, displayName: string): Promise<boolean> {
+  const rows = await database().sql`UPDATE rewinds SET display_name = ${displayName}
+    WHERE slug = ${slug} AND delete_token_hash = ${hashToken(token)} RETURNING slug`
+  return rows.length > 0
+}
