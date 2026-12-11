@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { TouchEvent } from 'react'
 import type { GenerateResult, Rewind as RewindData } from '../lib/types'
 import { getRewind } from '../lib/api'
+import { copyText } from '../lib/clipboard'
 import { cardStats, coverageLabel } from '../lib/story'
 import { allHighlights, defaultFavorites, journeyLink, MAX_FAVORITES, readFavorites, selectionOrigin, shareImagePath, sourceNames, tapeTracks } from '../lib/journey'
 import Crate from '../components/Crate'
@@ -12,6 +13,7 @@ import CoverageNote from '../components/CoverageNote'
 import ScaledShareCard from '../components/ScaledShareCard'
 import VideoExport from '../components/VideoExport'
 import TapeDesign from '../components/TapeDesign'
+import EditName from '../components/EditName'
 import LinerNotes from '../components/LinerNotes'
 import { isPlayHash, personalLink, readLook, readWords } from '../lib/personal'
 import type { Personal } from '../lib/personal'
@@ -32,6 +34,8 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
   const [slow, setSlow] = useState(false)
   const [status, setStatus] = useState('')
   const [copied, setCopied] = useState<{ value: string } | null>(null)
+  const [copyFailed, setCopyFailed] = useState<string | null>(null)
+  const shareLinkInput = useRef<HTMLInputElement>(null)
   const [tokenSaved, setTokenSaved] = useState(false)
   const [favorites, setFavorites] = useState<string[] | null>(null)
   const selected = favorites ?? (rewind ? readFavorites(rewind, window.location.search) : [])
@@ -71,8 +75,18 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
     return () => clearTimeout(timer)
   }, [copied])
   async function copy(value: string, label: string) {
-    try { await navigator.clipboard.writeText(value); setCopied({ value }); setStatus(label) }
-    catch { setCopied(null); setStatus('Copy is unavailable here. Select and copy the link or token below.') }
+    setCopyFailed(null)
+    try { await copyText(value); setCopied({ value }); setStatus(label) }
+    catch {
+      setCopied(null)
+      setCopyFailed(value)
+      setStatus('Automatic copying is unavailable. Select and copy the link or token manually.')
+      if (shareLinkInput.current?.value === value) {
+        shareLinkInput.current.focus({ preventScroll: true })
+        shareLinkInput.current.select()
+        shareLinkInput.current.setSelectionRange(0, value.length)
+      }
+    }
   }
   function swipe(event: TouchEvent) {
     if (!touch.current) return
@@ -105,7 +119,8 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
   const step = steps[index]
   return <main className="player">
     {initial?.deleteToken && !tokenSaved && <aside className="token-notice"><strong>Keep your delete token.</strong><p>It is shown only in this session. Save it before leaving; it never appears in your public link. Use it on the <a href="/delete">delete page</a>.</p><code>{initial.deleteToken}</code><div className="actions"><button className="small secondary" onClick={() => void copy(initial.deleteToken!, 'Delete token copied.')}>Copy token</button><button className="small secondary" onClick={() => setTokenSaved(true)}>I saved it</button></div></aside>}
-    {initial?.reused && <p className="fine">Opening an existing snapshot. Its name and creator’s delete token are unchanged.</p>}
+    {initial?.reused && <p className="fine">Opening an existing snapshot. Use your saved delete token to edit its name.</p>}
+    {!rewind.sample && <EditName name={rewind.displayName} slug={rewind.slug} initialToken={initial?.deleteToken} onSaved={displayName => { setRewind(current => current ? { ...current, displayName } : current); setStatus('Name saved. Your tracks, design and notes are unchanged.') }} />}
     <ArtworkPreloader slug={rewind.slug} tracks={tracks} />
     <nav className="steps" aria-label="Rewind steps">{steps.map((s, i) => <button key={s.name} aria-label={`Step ${i + 1}: ${s.name}`} aria-current={i === index ? 'step' : undefined} onClick={() => setIndex(i)}><span>{i + 1}</span>{s.name}</button>)}</nav>
     <div className="player-body">
@@ -130,8 +145,8 @@ export default function Rewind({ slug, initial }: { slug: string; initial?: Gene
           {index === PLAY && <>
             <Journey key={trackIds.join('|')} rewind={rewind} selected={trackIds} personal={personal} wordsFromLink={wordsFromLink} />
             <LinerNotes tracks={tracks} personal={personal} onChange={notes => change({ notes })} />
-            <VideoExport key={`video:${trackIds.join('|')}`} rewind={rewind} selected={trackIds} personal={personal} />
-            <section className="share-actions" aria-label="Share this rewind"><h2>Share the tape</h2><p className="fine">The link keeps these {tracks.length} tracks, your design and your notes. It can’t edit or delete the rewind.</p><div className="actions"><button onClick={() => void copy(link, 'Rewind link copied.')}>{copied?.value === link ? 'Link copied!' : 'Copy share link'}</button><a className="button secondary" href={shareImagePath(rewind.slug, trackIds, personal)} target="_blank" rel="noreferrer">Open share image</a><a href="/">Make your own rewind</a></div><input aria-label="Share link" readOnly value={link} onFocus={e => e.target.select()} /></section>
+            <VideoExport key={`video:${rewind.displayName}:${trackIds.join('|')}`} rewind={rewind} selected={trackIds} personal={personal} />
+            <section className="share-actions" aria-label="Share this rewind"><h2>Share the tape</h2><p className="fine">The link keeps these {tracks.length} tracks, your design and your notes. It can’t edit or delete the rewind.</p><div className="actions"><button onClick={() => void copy(link, 'Rewind link copied.')}>{copied?.value === link ? 'Link copied!' : 'Copy share link'}</button><a className="button secondary" href={shareImagePath(rewind.slug, trackIds, personal)} target="_blank" rel="noreferrer">Open share image</a><a href="/">Make your own rewind</a></div><input ref={shareLinkInput} aria-label="Share link" aria-describedby={copyFailed === link ? "share-copy-error" : undefined} readOnly value={link} onFocus={e => e.target.select()} />{copyFailed === link && <p id="share-copy-error" role="alert">Your browser couldn’t copy the link automatically. The link is selected above; touch and hold it, then choose Copy.</p>}</section>
             <h2 className="share-card-heading">Share image</h2><p className="fine">{tracks.length ? 'What people see when you paste your share link: these tracks, with your totals underneath.' : 'What people see when you paste your share link. Add tracks and they appear here.'}</p><ScaledShareCard rewind={rewind} tracks={tracks} look={personal} />
           </>}
         </div>

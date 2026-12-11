@@ -20,3 +20,7 @@ export function getRewind(slug: string): Promise<Rewind> {
 export function deleteRewind(token: string): Promise<{ deleted: true }> {
   return requestJson('/api/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) }, 20_000)
 }
+
+export function renameRewind(slug: string, token: string, displayName: string): Promise<{ displayName: string }> {
+  return requestJson('/api/rename', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, token, displayName }) }, 20_000)
+}
